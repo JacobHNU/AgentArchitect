@@ -6,9 +6,9 @@
 - 初始化 Agently 的 OpenAICompatible 设置
 - 加载 config/job_posting.yaml，并与 JobPosting 做漂移检查
 使用方式：
-    import src.shared.config  # 导入即完成初始化
+    import src.code.shared.config  # 导入即完成初始化
 
-    from src.shared.config import MODEL, ROLE, RULES
+    from src.code.shared.config import MODEL, ROLE, RULES
 """
 
 import os

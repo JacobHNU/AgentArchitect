@@ -7,7 +7,7 @@
 - group_for_path：结构错误字段路径 → 责任字段组
 - result_payload：统一交付结构
 使用方式：
-    from src.shared.flow_utils import split_text, merge_partials, group_for_path
+    from src.code.shared.flow_utils import split_text, merge_partials, group_for_path
 """
 
 from dataclasses import asdict

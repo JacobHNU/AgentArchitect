@@ -5,7 +5,7 @@
 - to_spec：把 pydantic 模型编译成 Agently output spec
 - extract_group：生成、结构校验、返回原始文本与错误
 使用方式：
-    from src.shared.llm import extract_group
+    from src.code.shared.llm import extract_group
 
     record = extract_group("salary", salary_text)
     if record["ok"]:

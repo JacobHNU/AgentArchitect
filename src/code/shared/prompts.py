@@ -3,7 +3,7 @@
 目的：把三个字段组的抽取职责写清楚，避免一次 Prompt 承担全部字段。
 功能：提供系统角色与三组任务说明。
 使用方式：
-    from src.shared.prompts import SYSTEM_ROLE, GROUP_PROMPTS
+    from src.code.shared.prompts import SYSTEM_ROLE, GROUP_PROMPTS
 
     prompt = GROUP_PROMPTS["salary"]
 """

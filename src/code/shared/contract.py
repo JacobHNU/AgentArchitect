@@ -5,7 +5,7 @@
 - JobPosting：最终可交付对象，供结构验收使用
 - BasicFields / SalaryFields / RequirementsFields：三个抽取组的局部契约
 使用方式：
-    from src.shared.contract import JobPosting, BasicFields
+    from src.code.shared.contract import JobPosting, BasicFields
 
     posting = JobPosting.model_validate(payload)
     basic = BasicFields.model_validate(partial)
