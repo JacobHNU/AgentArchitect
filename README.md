@@ -4,11 +4,12 @@
 
 ## 内容导航
 
-| 笔记本 | 主题 | 关键内容 |
-| --- | --- | --- |
-| [02 环境安装](notebooks/02环境安装.ipynb) | 开发环境与调用验证 | `.env` 统一配置（`AGENT_PROVIDER` / `AGENT_MODEL`）、OpenAI 兼容端点单次请求与流式输出验证 |
+| 笔记本                                                                         | 主题               | 关键内容                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [01 课程总览](notebooks/01Agent-Architect.md)                                    | 全课程责任地图     | 从单次请求到 Agent 任务的四阶段责任递进；五层 AI Runtime 责任地图；六阶段课程路线（01-26）                                                                                                                                     |
+| [02 环境安装](notebooks/02环境安装.ipynb)                                         | 开发环境与调用验证 | `.env` 统一配置（`AGENT_PROVIDER` / `AGENT_MODEL`）、OpenAI 兼容端点单次请求与流式输出验证                                                                                                                               |
 | [03 单次模型请求与结构化输出控制](notebooks/03单次模型请求与结构化输出控制.ipynb) | 一次请求的责任闭环 | 四层责任架构（消费者契约 → 请求控制 → 模型与供应商 → 宿主系统）；五步流程（定契约 → 促生成 → 做解析 → 做验收 → 收结果）；pydantic 契约源与 strict JSON Schema；`plain / json_object / json_schema` 三档促生成对照实验 |
-| [04 多步流程编排与条件分支](notebooks/04多步流程编排与条件分支.ipynb) | 从一次请求到工作流 | 编排六个概念（流程、节点、依赖、状态、事件、调度）；LangGraph（superstep 分轮推进）与 Agently TriggerFlow（命名事件驱动）的多步编排与条件分支对照 |
+| [04 多步流程编排与条件分支](notebooks/04多步流程编排与条件分支.ipynb)             | 从一次请求到工作流 | 编排六个概念（流程、节点、依赖、状态、事件、调度）；LangGraph（superstep 分轮推进）与 Agently TriggerFlow（命名事件驱动）的多步编排与条件分支对照                                                                              |
 
 配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比（SVG + drawio 源文件）、LangGraph 分轮 / TriggerFlow 事件推进示意。
 
@@ -16,26 +17,33 @@
 
 ```
 ├── notebooks/   课程笔记本
+│   ├── 01Agent-Architect.md       # 课程总览：责任递进、五层 Runtime 责任地图、六阶段课程路线
+│   ├── 02环境安装.ipynb
+│   ├── 03单次模型请求与结构化输出控制.ipynb
+│   └── 04多步流程编排与条件分支.ipynb
 ├── src/         契约配置代码
 │   ├── contract_config.py        # YAML 业务契约加载器：加载、编译 output spec、与 pydantic 守卫做漂移检查
-│   └── config/job_posting.yaml   # 招聘信息抽取契约（角色、缺失值策略、规则、输出结构）
+│   ├── config/job_posting.yaml   # 招聘信息抽取契约（角色、缺失值策略、规则、输出结构）
+│   └── code/                     # 04 流水线的可运行双实现（同一套 6 阶段 / 8 节点招聘抽取）
+│       ├── shared/                   # 契约、LLM 调用、切分/合并、结构/业务验收等共用模块
+│       ├── langgraph_job_pipeline/   # LangGraph 实现：superstep 分轮推进，条件边重试
+│       ├── triggerflow_job_pipeline/ # Agently TriggerFlow 实现：命名事件驱动，计数汇聚门
+│       └── requirements.txt
 └── images/      图表资源（SVG / PNG / drawio 源文件）
 ```
 
 ## 运行环境
 
 - Python 3.10+
-- 依赖：`openai`、`python-dotenv`、`pydantic`、`pyyaml`（04 的 LangGraph / Agently 示例待实装：`pip install langgraph` / `pip install agently`）
-- 在项目根目录创建 `.env`（**不要提交**），笔记本以 `load_dotenv(override=True)` 加载：
+- 依赖：笔记本用 `openai`、`python-dotenv`、`pydantic`、`pyyaml`；`src/code/` 双实现另需 `langgraph`、`agently`，一次性安装：`pip install -r src/code/requirements.txt`
 
-```ini
-AGENT_PROVIDER=openai          # openai / anthropic / deepseek / moonshot / dashscope / zhipu / openrouter
-AGENT_MODEL=<具体模型名>
-<PROVIDER>_API_KEY=<你的密钥>
-<PROVIDER>_BASE_URL=<可选，自定义端点>
+## 运行 src/code 流水线
+
+在项目根目录执行（`.env` 配置见 [02 环境安装](notebooks/02环境安装.ipynb)）：
+
+```bash
+python -m src.code.langgraph_job_pipeline.main --text "招聘原文"
+python -m src.code.triggerflow_job_pipeline.main --text "招聘原文"
 ```
 
-## 安全说明
-
-- `.env` 含 API Key，已被 `.gitignore` 排除，不会入库；
-- 笔记本中打印密钥处均做了脱敏（只显示前 6 位与后 4 位）。
+不传参数时使用内置样例；两种实现的对照说明见各自目录下的 README。
