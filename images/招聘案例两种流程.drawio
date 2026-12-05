@@ -1,0 +1,116 @@
+<mxGraphModel adaptiveColors="auto">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="title" value="招聘信息抽取：一次请求 vs 拆分成工作流" style="text;html=1;align=left;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+      <mxGeometry x="30" y="18" width="700" height="30" as="geometry"/>
+    </mxCell>
+    <mxCell id="la" value="一次请求" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#555555;" vertex="1" parent="1">
+      <mxGeometry x="30" y="97" width="90" height="30" as="geometry"/>
+    </mxCell>
+    <mxCell id="a1" value="招聘原文" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="130" y="80" width="120" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="a2" value="一次模型生成&lt;br&gt;契约 + Prompt + 全字段" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="300" y="80" width="180" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="a3" value="解析 +&lt;br&gt;结构验收" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="530" y="80" width="150" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="a4" value="业务 /&lt;br&gt;证据验收" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="730" y="80" width="150" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="a5" value="交付&lt;br&gt;accepted / rejected / human_review" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="930" y="80" width="190" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="ea1" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="a1" target="a2">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ea2" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="a2" target="a3">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ea3" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="a3" target="a4">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ea4" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="a4" target="a5">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eloop" value="结构失败 → 回喂重试（预算内）" style="endArrow=block;html=1;rounded=1;dashed=1;strokeColor=#D6B656;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="a3" target="a2">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="605" y="196"/>
+          <mxPoint x="390" y="196"/>
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="lb" value="拆分工作流" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;fontColor=#555555;" vertex="1" parent="1">
+      <mxGeometry x="30" y="307" width="100" height="30" as="geometry"/>
+    </mxCell>
+    <mxCell id="b1" value="招聘原文" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="130" y="290" width="120" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="b2" value="切分字段组&lt;br&gt;基本信息 / 薪资 / 要求" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="300" y="290" width="160" height="64" as="geometry"/>
+    </mxCell>
+    <mxCell id="b3a" value="基本信息抽取&lt;br&gt;title / company / city" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="520" y="240" width="170" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="b3b" value="薪资抽取&lt;br&gt;salary + evidence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="520" y="310" width="170" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="b3c" value="要求抽取&lt;br&gt;经验 / 学历 / 技能 / 办公" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="520" y="380" width="170" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="b4" value="汇聚&lt;br&gt;合并为 JobPosting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="750" y="309" width="120" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="b5" value="结构验收" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="920" y="309" width="130" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="b6" value="业务 / 证据验收" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="1100" y="309" width="150" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="b7" value="交付" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="1300" y="309" width="140" height="58" as="geometry"/>
+    </mxCell>
+    <mxCell id="bh" value="人工复核" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontSize=13;" vertex="1" parent="1">
+      <mxGeometry x="1100" y="420" width="150" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb1" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="b1" target="b2">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb2a" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b2" target="b3a">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb2b" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b2" target="b3b">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb2c" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b2" target="b3c">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb3a" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b3a" target="b4">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb3b" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b3b" target="b4">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb3c" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="b3c" target="b4">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb4" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;" edge="1" parent="1" source="b4" target="b5">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb5" value="结构通过" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;fontSize=10;" edge="1" parent="1" source="b5" target="b6">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="eb6" value="通过" style="endArrow=block;html=1;rounded=0;strokeColor=#666666;fontSize=10;" edge="1" parent="1" source="b6" target="b7">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="ebh" value="证据缺失 / 矛盾" style="endArrow=block;html=1;rounded=0;strokeColor=#D79B00;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="b6" target="bh">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="cap" value="两种方式共用同一份 config/job_posting.yaml 与验收规则。&lt;br&gt;一次请求：失败只能整条重试；拆分：子任务可并行、可单独重试，但汇聚与依赖管理更复杂，且不保证语义正确。&lt;br&gt;并行节点 = LangGraph superstep 同层执行；事件扇出 = TriggerFlow emit + when。" style="text;html=1;align=left;verticalAlign=top;fontSize=12;fontColor=#555555;" vertex="1" parent="1">
+      <mxGeometry x="130" y="530" width="1200" height="70" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

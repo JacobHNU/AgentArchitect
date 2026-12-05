@@ -1,0 +1,129 @@
+# 招聘信息抽取契约配置
+# ============================================================
+# 给业务同学的编辑说明：
+# 1. 本文件只放“稳定内容”：角色、缺失值策略、处理步骤、业务规则、输出字段说明。
+# 2. 每次变化的招聘原文不要写在这里，由代码在运行时传入。
+# 3. 新增/删除字段时，需要同步更新代码里的 JobPosting 模型；
+#    运行 notebook 的“配置加载”单元格会做漂移检查并提示具体差异。
+# 4. 改完保存即可，不需要改 Python 代码。
+# ============================================================
+
+version: job_posting.v1
+
+role: |
+  你是招聘信息抽取器。你的任务是把一段招聘原文转成结构化岗位信息。
+  你只负责抽取与格式，不判断业务是否可入库。
+
+missing_strategy:
+  rule: 未提及一律输出 null；枚举无法判定输出 unknown；禁止推断、禁止补默认值
+  unknown_enum_value: unknown
+  nullable_fields:
+    - raw_city
+    - salary
+    - experience_min_years
+    - expires_at
+
+steps:
+  - 识别岗位名称、公司、城市
+  - 抽取薪资区间、月数、币种，并复制薪资原文片段
+  - 判断用工类型与办公方式
+  - 抽取最低经验、学历与技能
+  - 输出前自查：字段齐全、枚举合法、未提及处为 null
+
+rules:
+  - id: R1
+    text: salary.min <= salary.max；只有单边时另一端为 null
+  - id: R2
+    text: 不做默认填充，未提及即为 null 或 unknown
+  - id: R3
+    text: 枚举无法判定时用 unknown，不能猜
+  - id: R4
+    text: 不推断日期、公司规模、福利
+  - id: R5
+    text: skills 小写、去重、保持原文顺序
+  - id: R6
+    text: salary 非 null 时，evidence.salary 必须是原文片段
+  - id: R7
+    text: 任一必填字段失败，整条结果拒绝
+
+# 输出契约：字段名、类型、是否必填、说明、枚举值
+# type 取值：string / number / integer / boolean / array / enum / object
+output:
+  - name: job_title
+    type: string
+    required: true
+    description: 岗位名称，1-60 字符
+  - name: company
+    type: string
+    required: true
+    description: 公司名称，1-80 字符
+  - name: city
+    type: enum
+    required: true
+    description: 城市；无法判断填其他
+    values: [北京, 上海, 广州, 深圳, 杭州, 成都, 其他]
+  - name: raw_city
+    type: string
+    required: true
+    description: 原文中的城市表述，不做归一
+  - name: salary
+    type: object
+    required: true
+    description: 薪资对象，单位千元/月；未提及整体为 null
+    fields:
+      - name: min
+        type: number
+        required: true
+        description: 月薪下限，单位千元
+      - name: max
+        type: number
+        required: true
+        description: 月薪上限，单位千元
+      - name: months
+        type: integer
+        required: true
+        description: 年薪月数，12-24；未提及为 null
+      - name: currency
+        type: enum
+        required: true
+        description: 币种，v1 仅 CNY
+        values: [CNY]
+  - name: employment_type
+    type: enum
+    required: true
+    description: 用工类型；无法判断填 unknown
+    values: [full_time, part_time, internship, contract, unknown]
+  - name: remote_policy
+    type: enum
+    required: true
+    description: 办公方式；无法判断填 unknown
+    values: [onsite, hybrid, remote, unknown]
+  - name: experience_min_years
+    type: number
+    required: true
+    description: 最低经验年限；未提及为 null
+  - name: education
+    type: enum
+    required: true
+    description: 学历要求；无法判断填 unknown
+    values: [high_school, associate, bachelor, master, phd, unknown]
+  - name: skills
+    type: array
+    required: true
+    description: 技能列表，小写、去重、保持原文顺序
+    items:
+      type: string
+  - name: expires_at
+    type: string
+    required: true
+    description: 截止日期 YYYY-MM-DD；未写出为 null，禁止推算
+    pattern: '^\d{4}-\d{2}-\d{2}$'
+  - name: evidence
+    type: object
+    required: true
+    description: 证据对象
+    fields:
+      - name: salary
+        type: string
+        required: true
+        description: 原文中的薪资片段，逐字复制

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 450" width="100%" role="img" aria-label="TriggerFlow 事件推进示意">
+  <rect width="1300" height="450" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <marker id="ay" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#D79B00"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .cap { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #555555; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .arrH { fill: none; stroke: #D79B00; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 4; }
+      .input { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .proc { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .gate { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.5; }
+      .out { fill: #FFFFFF; stroke: #999999; stroke-width: 1.5; }
+      .human { fill: #FFE6CC; stroke: #D79B00; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <rect x="30" y="178" width="70" height="36" rx="18" class="input"/>
+  <text x="65" y="201" class="b">start</text>
+
+  <rect x="130" y="168" width="100" height="56" rx="8" class="proc"/>
+  <text x="180" y="200" class="b">split</text>
+
+  <rect x="280" y="70" width="150" height="52" rx="8" class="proc"/>
+  <text x="355" y="100" class="b">extract_basic</text>
+
+  <rect x="280" y="160" width="150" height="52" rx="8" class="proc"/>
+  <text x="355" y="190" class="b">extract_salary</text>
+
+  <rect x="280" y="250" width="150" height="52" rx="8" class="proc"/>
+  <text x="355" y="280" class="b">extract_requirements</text>
+
+  <rect x="480" y="160" width="120" height="52" rx="8" class="gate"/>
+  <text x="540" y="182" class="b">merge gate</text>
+  <text x="540" y="198" class="bs">3/3 计数</text>
+
+  <rect x="650" y="160" width="90" height="52" rx="8" class="proc"/>
+  <text x="695" y="190" class="b">merge</text>
+
+  <rect x="790" y="160" width="110" height="52" rx="8" class="proc"/>
+  <text x="845" y="190" class="b">structure</text>
+
+  <rect x="950" y="80" width="120" height="52" rx="8" class="proc"/>
+  <text x="1010" y="110" class="b">business</text>
+
+  <rect x="950" y="250" width="130" height="52" rx="8" class="human"/>
+  <text x="1015" y="270" class="b">human review</text>
+  <text x="1015" y="286" class="bs">pause_for</text>
+
+  <rect x="1120" y="140" width="100" height="52" rx="8" class="out"/>
+  <text x="1170" y="170" class="b">deliver</text>
+
+  <rect x="790" y="290" width="110" height="44" rx="8" class="proc"/>
+  <text x="845" y="316" class="b">repair router</text>
+
+  <path d="M100 196 L130 196" class="arr" marker-end="url(#a)"/>
+  <path d="M230 196 L280 96" class="arr" marker-end="url(#a)"/>
+  <text x="252" y="140" class="e">basic_ready</text>
+  <path d="M230 196 L280 186" class="arr" marker-end="url(#a)"/>
+  <text x="255" y="180" class="e">salary_ready</text>
+  <path d="M230 196 L280 276" class="arr" marker-end="url(#a)"/>
+  <text x="255" y="242" class="e">requirements_ready</text>
+  <path d="M430 96 L480 186" class="arr" marker-end="url(#a)"/>
+  <text x="455" y="136" class="e">basic_done</text>
+  <path d="M430 186 L480 186" class="arr" marker-end="url(#a)"/>
+  <text x="455" y="178" class="e">salary_done</text>
+  <path d="M430 276 L480 186" class="arr" marker-end="url(#a)"/>
+  <text x="455" y="238" class="e">requirements_done</text>
+  <path d="M600 186 L650 186" class="arr" marker-end="url(#a)"/>
+  <text x="625" y="178" class="e">all_extracted</text>
+  <path d="M740 186 L790 186" class="arr" marker-end="url(#a)"/>
+  <text x="765" y="178" class="e">merged</text>
+  <path d="M900 186 L950 106" class="arr" marker-end="url(#a)"/>
+  <text x="925" y="142" class="e">structure_passed</text>
+  <path d="M845 212 L845 290" class="arr" marker-end="url(#a)"/>
+  <text x="857" y="252" class="e">structure_failed</text>
+  <path d="M845 334 L845 350 L250 350 L250 186 L280 186" class="arrH" marker-end="url(#ay)"/>
+  <text x="450" y="368" class="e" style="fill:#9A5B00">只重发 salary_ready</text>
+  <path d="M1070 106 L1120 166" class="arr" marker-end="url(#a)"/>
+  <text x="1094" y="132" class="e">通过</text>
+  <path d="M1010 132 L1010 250" class="arrH" marker-end="url(#ay)"/>
+  <text x="1024" y="194" class="e">evidence_missing</text>
+  <path d="M1080 276 L1100 276 L1100 220 L1170 220 L1170 192" class="arrH" marker-end="url(#ay)"/>
+  <text x="1116" y="238" class="e" style="fill:#9A5B00">evidence_resolved</text>
+
+  <text x="30" y="425" class="cap">每一步由事件触发；汇聚门计数 3/3 才发 all_extracted。虚线为修复与人工分支。</text>
+</svg>

@@ -1,0 +1,16 @@
+# 密钥与本地配置
+.env
+*.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 编辑器
+.vscode/
+.idea/
+.claude/

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 430" width="100%" role="img" aria-label="LangGraph 分轮推进示意">
+  <rect width="1320" height="430" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <marker id="ay" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#D6B656"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .r { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .cap { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #555555; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .arrY { fill: none; stroke: #D6B656; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 4; }
+      .input { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .proc { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .out { fill: #FFFFFF; stroke: #999999; stroke-width: 1.5; }
+      .human { fill: #FFE6CC; stroke: #D79B00; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <text x="115" y="30" class="r">第 0 轮</text>
+  <text x="365" y="30" class="r">第 1 轮</text>
+  <text x="610" y="30" class="r">第 2 轮</text>
+  <text x="780" y="30" class="r">第 3 轮</text>
+  <text x="985" y="30" class="r">第 4 轮</text>
+  <text x="1180" y="30" class="r">第 5 轮</text>
+
+  <line x1="200" y1="50" x2="200" y2="400" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="530" y1="50" x2="530" y2="400" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="690" y1="50" x2="690" y2="400" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="870" y1="50" x2="870" y2="400" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="1090" y1="50" x2="1090" y2="400" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+
+  <rect x="60" y="90" width="110" height="56" rx="8" class="input"/>
+  <text x="115" y="122" class="b">split</text>
+
+  <rect x="230" y="70" width="140" height="52" rx="8" class="proc"/>
+  <text x="300" y="100" class="b">extract_basic</text>
+
+  <rect x="230" y="145" width="140" height="52" rx="8" class="proc"/>
+  <text x="300" y="175" class="b">extract_salary</text>
+
+  <rect x="230" y="220" width="140" height="52" rx="8" class="proc"/>
+  <text x="300" y="250" class="b">extract_requirements</text>
+
+  <rect x="555" y="145" width="110" height="52" rx="8" class="proc"/>
+  <text x="610" y="175" class="b">merge</text>
+
+  <rect x="715" y="145" width="130" height="52" rx="8" class="proc"/>
+  <text x="780" y="175" class="b">structure</text>
+
+  <rect x="895" y="100" width="150" height="52" rx="8" class="proc"/>
+  <text x="970" y="130" class="b">business</text>
+
+  <rect x="895" y="250" width="150" height="52" rx="8" class="human"/>
+  <text x="970" y="270" class="b">human review</text>
+  <text x="970" y="286" class="bs">可暂停，恢复后交付</text>
+
+  <rect x="1115" y="100" width="120" height="52" rx="8" class="out"/>
+  <text x="1175" y="130" class="b">deliver</text>
+
+  <path d="M170 118 L230 96" class="arr" marker-end="url(#a)"/>
+  <path d="M170 118 L230 171" class="arr" marker-end="url(#a)"/>
+  <path d="M170 118 L230 246" class="arr" marker-end="url(#a)"/>
+  <path d="M370 96 L555 171" class="arr" marker-end="url(#a)"/>
+  <path d="M370 171 L555 171" class="arr" marker-end="url(#a)"/>
+  <path d="M370 246 L555 171" class="arr" marker-end="url(#a)"/>
+  <path d="M665 171 L715 171" class="arr" marker-end="url(#a)"/>
+  <path d="M845 171 L895 126" class="arr" marker-end="url(#a)"/>
+  <text x="870" y="142" class="e">通过</text>
+  <path d="M780 197 L780 340 L220 340 L220 171 L230 171" class="arrY" marker-end="url(#ay)"/>
+  <rect x="400" y="310" width="230" height="20" rx="10" fill="#FFFFFF" stroke="#EAD9AD"/>
+  <text x="515" y="324" class="e" style="fill:#8A6D1F">失败：只重试对应组</text>
+  <path d="M1045 126 L1115 126" class="arr" marker-end="url(#a)"/>
+  <path d="M970 152 L970 250" class="arrY" marker-end="url(#ay)"/>
+  <text x="1030" y="196" class="e">证据缺失 / 矛盾</text>
+
+  <text x="60" y="410" class="cap">同一轮节点全部结束后才进入下一轮；merge 在下一轮，天然等齐。虚线为修复或人工分支。</text>
+</svg>
