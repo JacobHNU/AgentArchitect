@@ -1,0 +1,46 @@
+sources:
+  - id: demo
+    name: Demo 科技源
+    type: demo
+    enabled: true
+    limit: 20
+    priority: 1
+
+  - id: hackernews
+    name: Hacker News
+    type: hackernews
+    enabled: true
+    limit: 25
+    priority: 10
+
+  - id: techcrunch
+    name: TechCrunch
+    type: rss
+    url: https://techcrunch.com/feed/
+    enabled: true
+    limit: 20
+    priority: 20
+
+  - id: theverge
+    name: The Verge
+    type: rss
+    url: https://www.theverge.com/rss/index.xml
+    enabled: true
+    limit: 20
+    priority: 21
+
+  - id: 36kr
+    name: 36氪
+    type: rss
+    url: https://36kr.com/feed
+    enabled: true
+    limit: 20
+    priority: 30
+
+  - id: infoq
+    name: InfoQ
+    type: rss
+    url: https://www.infoq.cn/feed
+    enabled: true
+    limit: 20
+    priority: 31

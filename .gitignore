@@ -10,6 +10,10 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
+# 生成结果
+outputs/
+outputs_*/
+
 # 编辑器
 .vscode/
 .idea/

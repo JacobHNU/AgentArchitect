@@ -3,3 +3,6 @@ langgraph
 pydantic
 python-dotenv
 pyyaml
+httpx
+feedparser
+pytest

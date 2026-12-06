@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="100%" role="img" aria-label="科技新闻简报产品架构">
+<rect width="1600" height="1200" fill="#FFFFFF"/>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 4 L1 7 Z" fill="#666666"/></marker></defs>
+<text x="800" y="30" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="22" font-weight="700" fill="#222">科技新闻简报产品架构</text>
+<rect x="100" y="55" width="18" height="13" rx="2" fill="#DAE8FC" stroke="#6C8EBF"/>
+<text x="126" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">代码 / 规则</text>
+<rect x="260" y="55" width="18" height="13" rx="2" fill="#FFE6CC" stroke="#D79B00"/>
+<text x="286" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">LLM</text>
+<rect x="360" y="55" width="18" height="13" rx="2" fill="#D5E8D4" stroke="#82B366"/>
+<text x="386" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">输出</text>
+<rect x="460" y="55" width="18" height="13" rx="2" fill="#E1D5E7" stroke="#9673A6"/>
+<text x="486" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">契约</text>
+<rect x="560" y="55" width="18" height="13" rx="2" fill="#F5F5F5" stroke="#999999"/>
+<text x="586" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">基础设施</text>
+<rect x="700" y="55" width="18" height="13" rx="2" fill="#EEEEEE" stroke="#888888"/>
+<text x="726" y="66" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#555">外部</text>
+<rect x="80" y="80" width="1440" height="120" rx="14" fill="#FAFAFA" stroke="#E6E6E6"/>
+<text x="98" y="102" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#666">① 交付与触发</text>
+<rect x="80" y="230" width="1440" height="360" rx="14" fill="#FAFAFA" stroke="#E6E6E6"/>
+<text x="98" y="252" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#666">② 应用编排</text>
+<rect x="80" y="620" width="1440" height="150" rx="14" fill="#FAFAFA" stroke="#E6E6E6"/>
+<text x="98" y="642" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#666">③ 领域契约</text>
+<rect x="80" y="800" width="1440" height="170" rx="14" fill="#FAFAFA" stroke="#E6E6E6"/>
+<text x="98" y="822" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#666">④ 基础设施</text>
+<rect x="80" y="1000" width="1440" height="140" rx="14" fill="#FAFAFA" stroke="#E6E6E6"/>
+<text x="98" y="1022" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="13" font-weight="600" fill="#666">⑤ 外部系统</text>
+<path d="M 330 390 L 355 390" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 575 390 L 600 390" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 810 390 L 835 390" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1025 390 L 1050 390" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1175 425 L 1175 440 L 230 440 L 230 455" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 350 490 L 375 490" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 625 490 L 650 490" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 930 490 L 955 490" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1205 490 L 1230 490" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 450 170 L 450 275" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="450.0" y="214.5" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">触发</text>
+<path d="M 260 1040 L 260 980 L 240 980 L 240 920" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="250.0" y="972.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">拉取</text>
+<path d="M 580 1040 L 580 980 L 530 980 L 530 920" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="555.0" y="972.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">调用/返回</text>
+<path d="M 110 880 L 60 880 L 60 390 L 110 390" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="110.0" y="627.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">NewsItem</text>
+<path d="M 660 880 L 755 880 L 755 590" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="770" y="782" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">LLM 调用</text>
+<path d="M 800 590 L 800 620" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="800.0" y="597.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">依赖契约</text>
+<path d="M 800 770 L 800 800" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="800.0" y="777.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">实现</text>
+<path d="M 800 970 L 800 1000" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="800.0" y="977.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">读写</text>
+<path d="M 1100 840 L 1085 840 L 1085 590" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="1092.5" y="707.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">配置</text>
+<path d="M 1370 840 L 1430 840 L 1430 590" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="1400.0" y="707.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">日志/指标</text>
+<path d="M 1450 230 L 1450 200" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="1450.0" y="207.0" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="10" fill="#666666" style="paint-order:stroke;stroke:#fff;stroke-width:3px">渲染结果</text>
+<rect x="340" y="100" width="220" height="70" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="450" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="450" dy="0">Scheduler / CLI</tspan>
+<tspan x="450" dy="15">每天 07:00 / 手动重跑</tspan>
+</text>
+<rect x="590" y="100" width="150" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="665" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="665" dy="0">txt</tspan>
+<tspan x="665" dy="15">纯文本标题</tspan>
+</text>
+<rect x="760" y="100" width="150" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="835" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="835" dy="0">md</tspan>
+<tspan x="835" dy="15">标题 + 摘要</tspan>
+</text>
+<rect x="930" y="100" width="150" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="1005" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1005" dy="0">json</tspan>
+<tspan x="1005" dy="15">结构化数据</tspan>
+</text>
+<rect x="1100" y="100" width="180" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="1190" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1190" dy="0">微信群 / 企微</tspan>
+<tspan x="1190" dy="15">复制 / Webhook</tspan>
+</text>
+<rect x="1300" y="100" width="180" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="1390" y="132" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1390" dy="0">归档</tspan>
+<tspan x="1390" dy="15">按日期保存</tspan>
+</text>
+<rect x="110" y="275" width="1380" height="55" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="800" y="306" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="800" dy="0">Orchestrator：并发扇出 / 等齐 / 单条重试 / 预算 / 降级</tspan>
+</text>
+<rect x="110" y="355" width="220" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="220" y="387" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="220" dy="0">Ingestion</tspan>
+<tspan x="220" dy="15">adapter → NewsItem</tspan>
+</text>
+<rect x="355" y="355" width="220" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="465" y="387" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="465" dy="0">Rule Dedupe</tspan>
+<tspan x="465" dy="15">news_id / URL / 标题</tspan>
+</text>
+<rect x="600" y="355" width="210" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="705" y="387" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="705" dy="0">Relevance Filter</tspan>
+<tspan x="705" dy="15">时间窗 / 科技 / AI</tspan>
+</text>
+<rect x="835" y="355" width="190" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="930" y="387" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="930" dy="0">Candidate Pool</tspan>
+<tspan x="930" dy="15">30–40 条</tspan>
+</text>
+<rect x="1050" y="355" width="250" height="70" rx="8" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.5"/>
+<text x="1175" y="387" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1175" dy="0">LLM Enrich</tspan>
+<tspan x="1175" dy="15">category / importance / story_key</tspan>
+</text>
+<rect x="110" y="455" width="240" height="70" rx="8" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.5"/>
+<text x="230" y="487" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="230" dy="0">Semantic Dedupe</tspan>
+<tspan x="230" dy="15">聚类 / 选代表</tspan>
+</text>
+<rect x="375" y="455" width="250" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="500" y="487" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="500" dy="0">Rule Sort &amp; Trim</tspan>
+<tspan x="500" dy="15">10–12 条 / 单类 / 单源配额</tspan>
+</text>
+<rect x="650" y="455" width="280" height="70" rx="8" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.5"/>
+<text x="790" y="480" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="790" dy="0">Summary Workers</tspan>
+<tspan x="790" dy="15">短标题 + 摘要 + evidence</tspan>
+<tspan x="790" dy="15">concurrency=3</tspan>
+</text>
+<rect x="955" y="455" width="250" height="70" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="1080" y="487" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1080" dy="0">Completeness</tspan>
+<tspan x="1080" dy="15">ID 全覆盖 / evidence 子串</tspan>
+</text>
+<rect x="1230" y="455" width="260" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="1360" y="487" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1360" dy="0">Renderers</tspan>
+<tspan x="1360" dy="15">txt / md / json</tspan>
+</text>
+<rect x="110" y="665" width="300" height="80" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="260" y="702" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="260" dy="0">NewsItem</tspan>
+<tspan x="260" dy="15">source / id / title / url / time</tspan>
+</text>
+<rect x="440" y="665" width="300" height="80" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="590" y="702" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="590" dy="0">Enrichment</tspan>
+<tspan x="590" dy="15">category / importance / story_key</tspan>
+</text>
+<rect x="770" y="665" width="300" height="80" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="920" y="702" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="920" dy="0">SummaryItem</tspan>
+<tspan x="920" dy="15">news_id / title / summary / evidence</tspan>
+</text>
+<rect x="1100" y="665" width="300" height="80" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1250" y="702" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1250" dy="0">Briefing</tspan>
+<tspan x="1250" dy="15">date / sections / items</tspan>
+</text>
+<rect x="110" y="840" width="260" height="80" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="240" y="877" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="240" dy="0">Source Adapters</tspan>
+<tspan x="240" dy="15">RSS / API / HN / arXiv</tspan>
+</text>
+<rect x="400" y="840" width="260" height="80" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="530" y="877" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="530" dy="0">LLM Gateway</tspan>
+<tspan x="530" dy="15">prompt / schema / retry / budget</tspan>
+</text>
+<rect x="690" y="840" width="260" height="80" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="820" y="877" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="820" dy="0">Stores</tspan>
+<tspan x="820" dy="15">raw / candidate / final</tspan>
+</text>
+<rect x="980" y="840" width="240" height="80" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="1100" y="877" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1100" dy="0">Config &amp; Secrets</tspan>
+<tspan x="1100" dy="15">sources / categories / .env</tspan>
+</text>
+<rect x="1250" y="840" width="240" height="80" rx="8" fill="#F5F5F5" stroke="#999999" stroke-width="1.5"/>
+<text x="1370" y="877" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1370" dy="0">Observability</tspan>
+<tspan x="1370" dy="15">logs / metrics / trace</tspan>
+</text>
+<rect x="110" y="1040" width="300" height="70" rx="8" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+<text x="260" y="1072" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="260" dy="0">新闻源</tspan>
+<tspan x="260" dy="15">RSS / API / HN / arXiv</tspan>
+</text>
+<rect x="450" y="1040" width="260" height="70" rx="8" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+<text x="580" y="1072" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="580" dy="0">LLM API</tspan>
+<tspan x="580" dy="15">mimo-v2.6-flash</tspan>
+</text>
+<rect x="750" y="1040" width="260" height="70" rx="8" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+<text x="880" y="1072" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="880" dy="0">文件系统</tspan>
+<tspan x="880" dy="15">输出 / 归档</tspan>
+</text>
+<rect x="1050" y="1040" width="300" height="70" rx="8" fill="#EEEEEE" stroke="#888888" stroke-width="1.5"/>
+<text x="1200" y="1072" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="12" font-weight="normal" fill="#222222">
+<tspan x="1200" dy="0">微信群 / 企微</tspan>
+<tspan x="1200" dy="15">人工复制 / Webhook</tspan>
+</text>
+<text x="800" y="1168" text-anchor="middle" font-family="Microsoft YaHei,PingFang SC,Segoe UI,sans-serif" font-size="11" fill="#666">原则：LLM 只负责分类 / 重要性 / story_key / 摘要；代码负责去重 / 排序 / 裁剪 / 校验 / 幂等。</text>
+</svg>

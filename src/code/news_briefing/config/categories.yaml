@@ -1,0 +1,39 @@
+version: briefing.v1
+
+categories:
+  - id: llm_model
+    name: 大模型之模型本身
+    description: 模型发布、能力评测、训练/推理技术、开源模型
+  - id: llm_agent
+    name: 大模型之智能体应用
+    description: Agent 产品、框架、工作流、工具调用
+  - id: llm_industry
+    name: 大模型在各行业的应用
+    description: 医疗、金融、教育、制造等行业落地
+  - id: software_tech
+    name: 软件技术（非大模型）
+    description: 编程语言、框架、数据库、云原生、安全、开源
+  - id: hardware_tech
+    name: 硬件技术
+    description: 芯片、服务器、终端、机器人硬件
+  - id: software_market
+    name: 软件市场（含大模型）
+    description: 市场数据、公司业绩、商业模式、政策
+  - id: software_investment
+    name: 软件企业投资
+    description: 融资、并购、IPO、估值
+  - id: other
+    name: 其他
+    description: 政策监管、人事变动、安全事件等无法归入前七类的内容
+
+importance:
+  very_high: 5
+  high: 4
+  medium: 3
+  low: 2
+  very_low: 1
+
+limits:
+  total_items: 12
+  per_category: 5
+  per_source: 3

@@ -1,0 +1,137 @@
+[
+  {
+    "native_id": "demo-gpt52-zh",
+    "age_hours": 2,
+    "raw_title": "OpenAI 发布 GPT-5.2：推理与工具调用能力大幅提升",
+    "raw_summary": "OpenAI 今日发布 GPT-5.2，官方称其在复杂推理、代码生成和工具调用上均有明显提升，并同步开放 API。",
+    "content_text": "OpenAI 今日发布 GPT-5.2。官方博客称，新模型在复杂推理、代码生成和工具调用基准上均超过上一代，并已在 API 中开放。价格与上下文窗口保持不变。",
+    "url": "https://example.com/news/openai-gpt52-zh",
+    "author": "Demo AI"
+  },
+  {
+    "native_id": "demo-gpt52-en",
+    "age_hours": 3,
+    "raw_title": "OpenAI releases GPT-5.2 with stronger reasoning",
+    "raw_summary": "OpenAI has released GPT-5.2, claiming stronger reasoning, coding and tool-use performance. The model is available through the API.",
+    "content_text": "OpenAI released GPT-5.2 on Wednesday, saying the model improves on complex reasoning, coding and tool use. It is available through the API at the same price.",
+    "url": "https://example.org/news/openai-gpt52-en",
+    "author": "Demo English"
+  },
+  {
+    "native_id": "demo-agent-sdk",
+    "age_hours": 4,
+    "raw_title": "Anthropic 发布 Agent SDK 2.0，支持多智能体协作",
+    "raw_summary": "新版 Agent SDK 提供多智能体编排、工具权限和可观测性能力，面向企业级 Agent 应用。",
+    "content_text": "Anthropic 发布 Agent SDK 2.0，新增多智能体协作、细粒度工具权限和运行时可观测性。官方称该版本面向企业级 Agent 工作流。",
+    "url": "https://example.com/news/anthropic-agent-sdk",
+    "author": "Demo AI"
+  },
+  {
+    "native_id": "demo-hospital",
+    "age_hours": 5,
+    "raw_title": "某三甲医院用大模型做智能分诊，平均等待时间下降 30%",
+    "raw_summary": "医院将大模型接入分诊系统，根据患者描述推荐科室，试点三个月后平均等待时间下降 30%。",
+    "content_text": "某三甲医院上线基于大模型的智能分诊系统，根据患者主诉推荐科室并提示急诊风险。试点三个月，平均等待时间下降 30%，转诊准确率提升。",
+    "url": "https://example.com/news/hospital-triage",
+    "author": "Demo Health"
+  },
+  {
+    "native_id": "demo-rust",
+    "age_hours": 6,
+    "raw_title": "Rust 1.90 发布：编译器性能与异步生态改进",
+    "raw_summary": "Rust 1.90 带来编译器性能提升、异步运行时改进和若干标准库更新。",
+    "content_text": "Rust 团队发布 1.90 版本，重点改进编译器性能、异步生态和标准库 API。新版本保持向后兼容。",
+    "url": "https://example.com/news/rust-190",
+    "author": "Demo Dev"
+  },
+  {
+    "native_id": "demo-nvidia",
+    "age_hours": 7,
+    "raw_title": "NVIDIA 发布下一代 AI 芯片，推理能效提升 2 倍",
+    "raw_summary": "新芯片面向大模型推理，官方称能效比上一代提升 2 倍，已开始向云厂商供货。",
+    "content_text": "NVIDIA 发布下一代数据中心 AI 芯片，重点优化大模型推理能效。官方称能效比上一代提升 2 倍，已向主要云厂商供货。",
+    "url": "https://example.com/news/nvidia-next-chip",
+    "author": "Demo Hardware"
+  },
+  {
+    "native_id": "demo-saas-market",
+    "age_hours": 8,
+    "raw_title": "Q4 企业软件市场报告：AI 功能成为采购必选项",
+    "raw_summary": "报告显示，超过 60% 的企业在采购软件时把 AI 功能列为必选项，但付费意愿仍集中在头部厂商。",
+    "content_text": "最新企业软件市场报告显示，AI 功能已成为 60% 以上企业采购软件的必选项。预算继续向头部厂商集中，中小厂商面临更大压力。",
+    "url": "https://example.com/news/saas-market-q4",
+    "author": "Demo Market"
+  },
+  {
+    "native_id": "demo-funding",
+    "age_hours": 9,
+    "raw_title": "AI 初创公司完成 2 亿美元 B 轮融资，估值 15 亿美元",
+    "raw_summary": "该公司主打企业级 Agent 平台，本轮由多家机构联合投资，资金将用于产品与海外扩张。",
+    "content_text": "企业级 Agent 平台初创公司宣布完成 2 亿美元 B 轮融资，估值达到 15 亿美元。本轮资金将用于产品研发和海外市场扩张。",
+    "url": "https://example.com/news/ai-startup-series-b",
+    "author": "Demo Funding"
+  },
+  {
+    "native_id": "demo-gemini",
+    "age_hours": 10,
+    "raw_title": "Google 发布 Gemini 3.0，强调多模态与长上下文",
+    "raw_summary": "Gemini 3.0 在多模态理解和长上下文任务上提升明显，并通过 Google Cloud 提供。",
+    "content_text": "Google 发布 Gemini 3.0，重点提升多模态理解与长上下文能力。开发者可通过 Google Cloud 和 AI Studio 使用。",
+    "url": "https://example.com/news/google-gemini-30",
+    "author": "Demo AI"
+  },
+  {
+    "native_id": "demo-langgraph",
+    "age_hours": 11,
+    "raw_title": "LangGraph 1.3 发布：增强持久化与人工介入能力",
+    "raw_summary": "新版本改进检查点、人工介入和多智能体编排，面向生产级 Agent 工作流。",
+    "content_text": "LangGraph 1.3 发布，新增更细粒度的检查点、人工介入流程和多智能体编排能力。官方称该版本更适合生产环境。",
+    "url": "https://example.com/news/langgraph-13",
+    "author": "Demo Dev"
+  },
+  {
+    "native_id": "demo-bank",
+    "age_hours": 12,
+    "raw_title": "某银行用大模型做合规审查，人工复核量下降 40%",
+    "raw_summary": "银行将大模型用于合同与交易合规初筛，人工复核量下降 40%，但仍保留最终人工签批。",
+    "content_text": "某银行在合规审查流程中引入大模型，对合同和交易记录做初步筛查。上线后人工复核量下降 40%，最终结论仍由人工签批。",
+    "url": "https://example.com/news/bank-compliance-llm",
+    "author": "Demo Finance"
+  },
+  {
+    "native_id": "demo-postgres",
+    "age_hours": 13,
+    "raw_title": "PostgreSQL 18 发布：查询性能与逻辑复制改进",
+    "raw_summary": "PostgreSQL 18 带来查询优化器改进、逻辑复制增强和新的监控指标。",
+    "content_text": "PostgreSQL 18 正式发布，包含查询优化器改进、逻辑复制增强和新的监控视图。社区称升级路径保持平滑。",
+    "url": "https://example.com/news/postgresql-18",
+    "author": "Demo Dev"
+  },
+  {
+    "native_id": "demo-amd",
+    "age_hours": 14,
+    "raw_title": "AMD 发布数据中心 GPU，瞄准大模型推理市场",
+    "raw_summary": "AMD 新 GPU 面向大模型推理，提供更大显存和更高带宽，已获得部分云厂商订单。",
+    "content_text": "AMD 发布新一代数据中心 GPU，重点面向大模型推理，提供更大显存和更高带宽。公司称已获得部分云厂商订单。",
+    "url": "https://example.com/news/amd-datacenter-gpu",
+    "author": "Demo Hardware"
+  },
+  {
+    "native_id": "demo-cloud",
+    "age_hours": 15,
+    "raw_title": "云计算市场增速放缓，AI 相关支出仍在上升",
+    "raw_summary": "最新市场数据显示，整体云支出增速放缓，但 AI 训练和推理相关支出保持增长。",
+    "content_text": "最新市场报告显示，云计算整体支出增速放缓，但 AI 训练和推理相关支出仍在上升。头部云厂商继续加大数据中心投入。",
+    "url": "https://example.com/news/cloud-market-ai",
+    "author": "Demo Market"
+  },
+  {
+    "native_id": "demo-ma",
+    "age_hours": 16,
+    "raw_title": "某软件巨头收购 AI Agent 公司，交易金额约 8 亿美元",
+    "raw_summary": "收购方希望把 Agent 能力整合进现有企业软件套件，交易预计在下季度完成。",
+    "content_text": "某软件巨头宣布收购一家 AI Agent 公司，交易金额约 8 亿美元。收购方计划将 Agent 能力整合进企业软件套件，交易预计下季度完成。",
+    "url": "https://example.com/news/software-giant-acquires-agent",
+    "author": "Demo Funding"
+  }
+]

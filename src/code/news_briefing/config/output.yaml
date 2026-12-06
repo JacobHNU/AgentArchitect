@@ -1,0 +1,9 @@
+window_hours: 24
+candidate_limit: 40
+concurrency: 3
+max_summary_attempts: 2
+summary_max_chars: 120
+title_max_chars: 30
+out_dir: outputs
+review_threshold: 0.7
+review_dir: outputs/review
