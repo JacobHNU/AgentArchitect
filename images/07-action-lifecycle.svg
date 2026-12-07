@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 780" width="100%" role="img" aria-label="Action 生命周期：注册、读取、调用、观察">
+  <rect width="1100" height="780" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <marker id="ay" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#D6B656"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .r { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .arrY { fill: none; stroke: #D6B656; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 4; }
+      .biz { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .mgr { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .model { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.5; }
+      .obs { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.5; }
+      .danger { fill: #F8CECC; stroke: #B85450; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <!-- lanes -->
+  <text x="170" y="40" class="r">业务代码</text>
+  <text x="550" y="40" class="r">宿主 · ActionManager</text>
+  <text x="930" y="40" class="r">模型</text>
+  <line x1="320" y1="52" x2="320" y2="760" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="780" y1="52" x2="780" y2="760" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+
+  <!-- stage 1 -->
+  <rect x="70" y="80" width="200" height="76" rx="7" class="biz"/>
+  <text x="170" y="105" class="b">① 能力定义</text>
+  <text x="170" y="124" class="bs">name · desc · args</text>
+  <text x="170" y="141" class="bs">普通 Python func</text>
+
+  <!-- stage 2 -->
+  <rect x="420" y="80" width="260" height="76" rx="7" class="mgr"/>
+  <text x="550" y="105" class="b">② 注册进 manager</text>
+  <text x="550" y="124" class="bs">register / 装饰器</text>
+  <text x="550" y="141" class="bs">归一为 ActionSpec，重名立即报错</text>
+
+  <!-- stage 3 -->
+  <rect x="420" y="196" width="260" height="84" rx="7" class="mgr"/>
+  <text x="550" y="221" class="b">③ 读取工具信息</text>
+  <text x="550" y="240" class="bs">agent 只保存一组名称</text>
+  <text x="550" y="258" class="bs">get_infos(names) → 模型视图</text>
+
+  <!-- stage 4 -->
+  <rect x="840" y="196" width="200" height="84" rx="7" class="model"/>
+  <text x="940" y="221" class="b">④ 模型候选调用</text>
+  <text x="940" y="240" class="bs">选 action 名称 + 生成 args</text>
+  <text x="940" y="258" class="bs">不可信输入，没有执行证据</text>
+
+  <!-- stage 5 -->
+  <rect x="420" y="330" width="260" height="84" rx="7" class="danger"/>
+  <text x="550" y="355" class="b">⑤ 按名称调用</text>
+  <text x="550" y="374" class="bs">get(name) + signature.bind(**args)</text>
+  <text x="550" y="392" class="bs">名称 / 参数错误立即报错，不找相似工具</text>
+
+  <!-- stage 6 -->
+  <rect x="420" y="454" width="260" height="76" rx="7" class="mgr"/>
+  <text x="550" y="479" class="b">⑥ 函数执行</text>
+  <text x="550" y="498" class="bs">同步函数直接运行 / 异步函数 await</text>
+  <text x="550" y="516" class="bs">返回业务数据</text>
+
+  <!-- stage 7 -->
+  <rect x="420" y="570" width="260" height="76" rx="7" class="obs"/>
+  <text x="550" y="595" class="b">⑦ observation</text>
+  <text x="550" y="614" class="bs">Observation(ok / data / error)</text>
+  <text x="550" y="632" class="bs">回到模型，继续判断</text>
+
+  <!-- arrows -->
+  <polyline points="270,118 416,118" class="arr" marker-end="url(#a)"/>
+  <text x="343" y="108" class="e">注册</text>
+
+  <polyline points="550,156 550,192" class="arr" marker-end="url(#a)"/>
+  <text x="586" y="178" class="e">归一</text>
+
+  <polyline points="680,238 836,238" class="arr" marker-end="url(#a)"/>
+  <text x="758" y="228" class="e">注入说明</text>
+
+  <polyline points="930,280 930,310 550,310 550,326" class="arr" marker-end="url(#a)"/>
+  <text x="742" y="302" class="e">候选进入校验</text>
+
+  <polyline points="550,414 550,450" class="arr" marker-end="url(#a)"/>
+  <text x="586" y="436" class="e">执行</text>
+
+  <polyline points="550,530 550,566" class="arr" marker-end="url(#a)"/>
+  <text x="586" y="552" class="e">封装结果</text>
+
+  <!-- loop back to model -->
+  <polyline points="680,608 800,608 800,300 930,300 930,284" class="arrY" marker-end="url(#ay)"/>
+  <text x="880" y="596" class="e">下一轮 model_requested</text>
+
+  <!-- boundary note -->
+  <text x="40" y="706" class="note">边界：manager 不做语义理解、不总结结果、不决定下一步；循环、停止条件和引用校验由 06 的 ReAct loop 负责。</text>
+  <text x="40" y="730" class="note">④ 只是候选，必须经过 ⑤ 的签名检查；⑤ 的名称或参数错误直接抛错，不尝试匹配相似工具。</text>
+</svg>

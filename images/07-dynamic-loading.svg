@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 490" width="100%" role="img" aria-label="动态装载示意：同一个目录，按名称清单投影出不同视图">
+  <rect width="1040" height="490" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .r { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .input { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .proc { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <text x="830" y="36" class="r">运行时按清单投影</text>
+
+  <rect x="50" y="120" width="220" height="260" rx="6" class="input"/>
+  <text x="160" y="148" class="b">全局目录</text>
+  <text x="160" y="168" class="bs">注册后固定不变</text>
+
+  <rect x="70" y="200" width="180" height="36" rx="6" class="proc"/>
+  <text x="160" y="222" class="b">search</text>
+
+  <rect x="70" y="260" width="180" height="36" rx="6" class="proc"/>
+  <text x="160" y="282" class="b">browse</text>
+
+  <rect x="70" y="320" width="180" height="36" rx="6" class="proc"/>
+  <text x="160" y="342" class="b">summarize</text>
+
+  <rect x="690" y="194" width="280" height="48" rx="6" class="proc"/>
+  <text x="830" y="214" class="b">研究 agent 的工具说明</text>
+  <text x="830" y="232" class="bs">search · browse</text>
+
+  <rect x="690" y="254" width="280" height="48" rx="6" class="proc"/>
+  <text x="830" y="274" class="b">写作 agent 的工具说明</text>
+  <text x="830" y="292" class="bs">browse · summarize</text>
+
+  <rect x="690" y="314" width="280" height="48" rx="6" class="proc"/>
+  <text x="830" y="334" class="b">固定工作流步骤的工具说明</text>
+  <text x="830" y="352" class="bs">browse</text>
+
+  <polyline points="270,218 686,218" class="arr" marker-end="url(#a)"/>
+  <text x="478" y="210" class="e">get_infos(["search", "browse"])</text>
+
+  <polyline points="270,278 686,278" class="arr" marker-end="url(#a)"/>
+  <text x="478" y="270" class="e">get_infos(["browse", "summarize"])</text>
+
+  <polyline points="270,338 686,338" class="arr" marker-end="url(#a)"/>
+  <text x="478" y="330" class="e">get_infos(["browse"])</text>
+
+  <text x="520" y="440" class="bs">目录在注册后固定；名称清单是运行时参数，不是注册表状态。</text>
+  <text x="520" y="458" class="bs">目录不关心哪个 agent 在用——同一个 action 可以被多个 agent 复用。</text>
+</svg>

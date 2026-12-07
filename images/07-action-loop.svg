@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="100%" role="img" aria-label="function calling 行动回路示意">
+  <rect width="1000" height="640" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <marker id="ay" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#D6B656"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .r { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .arrY { fill: none; stroke: #D6B656; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 4; }
+      .input { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .proc { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .out { fill: #FFFFFF; stroke: #999999; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <text x="120" y="36" class="r">用户</text>
+  <text x="450" y="36" class="r">模型 · 只负责规划</text>
+  <text x="850" y="36" class="r">宿主 · 负责执行</text>
+
+  <line x1="265" y1="50" x2="265" y2="610" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+  <line x1="650" y1="50" x2="650" y2="610" stroke="#E8E8E8" stroke-dasharray="4 4"/>
+
+  <rect x="50" y="80" width="140" height="44" rx="6" class="input"/>
+  <text x="120" y="106" class="b">用户问题</text>
+
+  <rect x="740" y="80" width="220" height="60" rx="6" class="proc"/>
+  <text x="850" y="104" class="b">工具池信息</text>
+  <text x="850" y="124" class="bs">name / description / args / func</text>
+
+  <rect x="340" y="200" width="220" height="56" rx="6" class="proc"/>
+  <text x="450" y="224" class="b">③ 行动规划 + 调用参数</text>
+  <text x="450" y="244" class="bs">ActionProposal</text>
+
+  <rect x="740" y="200" width="220" height="56" rx="6" class="proc"/>
+  <text x="850" y="224" class="b">调用指令</text>
+  <text x="850" y="244" class="bs">ActionCall</text>
+
+  <rect x="740" y="320" width="220" height="44" rx="6" class="proc"/>
+  <text x="850" y="344" class="b">⑤ 执行具体方法</text>
+
+  <rect x="340" y="440" width="220" height="56" rx="6" class="proc"/>
+  <text x="450" y="464" class="b">Observation 回填</text>
+  <text x="450" y="484" class="bs">回到下一轮请求</text>
+
+  <rect x="340" y="560" width="220" height="44" rx="6" class="out"/>
+  <text x="450" y="584" class="b">⑦ 最终答复</text>
+
+  <polyline points="190,102 390,102 390,196" class="arr" marker-end="url(#a)"/>
+  <text x="290" y="94" class="e">① 输入问题</text>
+
+  <polyline points="740,110 510,110 510,196" class="arr" marker-end="url(#a)"/>
+  <text x="625" y="102" class="e">② 同时注入所需工具说明</text>
+
+  <polyline points="560,224 736,224" class="arr" marker-end="url(#a)"/>
+  <text x="650" y="216" class="e">④ 生成调用指令</text>
+
+  <polyline points="850,256 850,316" class="arr" marker-end="url(#a)"/>
+
+  <polyline points="740,342 690,342 690,468 564,468" class="arr" marker-end="url(#a)"/>
+  <text x="700" y="412" class="e">⑥ Observation</text>
+
+  <polyline points="560,452 615,452 615,240 564,240" class="arrY" marker-end="url(#ay)"/>
+  <text x="615" y="346" class="e">循环多轮</text>
+  <text x="615" y="362" class="e">直到 final</text>
+
+  <polyline points="450,496 450,556" class="arr" marker-end="url(#a)"/>
+
+  <polyline points="340,582 129,582" class="arr" marker-end="url(#a)"/>
+</svg>
