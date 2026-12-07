@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" role="img" aria-label="MCP 架构：Host、Client 与 Server">
+  <rect width="1200" height="800" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#666666"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#82B366"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #555555; text-anchor: middle; }
+      .r { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #444444; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; }
+      .arr { fill: none; stroke: #666666; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .arrg { fill: none; stroke: #82B366; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+      .host { fill: #F4F7FB; stroke: #6C8EBF; stroke-width: 1.6; }
+      .blue { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .client { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .server { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .ext { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <!-- host container -->
+  <rect x="40" y="110" width="380" height="540" rx="16" class="host"/>
+  <text x="230" y="142" class="r">Host（agent 应用）</text>
+
+  <rect x="70" y="170" width="320" height="64" rx="7" class="blue"/>
+  <text x="230" y="196" class="b">模型 / 规划</text>
+  <text x="230" y="216" class="bs">ActionProposal · Observation</text>
+
+  <rect x="70" y="254" width="320" height="64" rx="7" class="blue"/>
+  <text x="230" y="280" class="b">策略 / UX / 用户身份</text>
+  <text x="230" y="300" class="bs">决定连接哪些 Server、暴露哪些能力</text>
+
+  <rect x="70" y="380" width="150" height="74" rx="7" class="client"/>
+  <text x="145" y="406" class="b">Client A</text>
+  <text x="145" y="424" class="bs">1:1 连接</text>
+  <text x="145" y="441" class="bs">协议适配</text>
+
+  <rect x="240" y="380" width="150" height="74" rx="7" class="client"/>
+  <text x="315" y="406" class="b">Client B</text>
+  <text x="315" y="424" class="bs">1:1 连接</text>
+  <text x="315" y="441" class="bs">协议适配</text>
+
+  <!-- host internal routing -->
+  <polyline points="230,318 230,342 145,342 145,376" class="arrg" marker-end="url(#ag)"/>
+  <polyline points="230,342 315,342 315,376" class="arrg" marker-end="url(#ag)"/>
+  <text x="230" y="362" class="e">Host 内部调度</text>
+
+  <!-- boundary -->
+  <line x1="440" y1="90" x2="440" y2="700" stroke="#AAAAAA" stroke-dasharray="6 5"/>
+  <text x="440" y="80" class="e">进程 / 网络边界</text>
+
+  <!-- server A -->
+  <rect x="660" y="180" width="250" height="120" rx="8" class="server"/>
+  <text x="785" y="208" class="b">Server A · 本地工具</text>
+  <text x="785" y="230" class="bs">tools / resources / prompts</text>
+  <text x="785" y="250" class="bs">声明能力 + 执行入口</text>
+  <text x="785" y="274" class="bs">stdio 子进程</text>
+
+  <!-- server B -->
+  <rect x="660" y="470" width="250" height="120" rx="8" class="server"/>
+  <text x="785" y="498" class="b">Server B · 远程服务</text>
+  <text x="785" y="520" class="bs">tools / resources / prompts</text>
+  <text x="785" y="540" class="bs">声明能力 + 执行入口</text>
+  <text x="785" y="564" class="bs">Streamable HTTP</text>
+
+  <!-- external systems -->
+  <rect x="660" y="650" width="250" height="70" rx="8" class="ext"/>
+  <text x="785" y="678" class="b">SaaS / DB / API</text>
+  <text x="785" y="698" class="bs">文件系统 / 外部服务</text>
+
+  <!-- transport A: client A -> server A -->
+  <polyline points="220,417 560,417 560,240 656,240" class="arr" marker-end="url(#a)"/>
+  <text x="500" y="407" class="e">JSON-RPC · stdio</text>
+
+  <!-- transport B: client B -> server B -->
+  <polyline points="315,454 315,530 656,530" class="arr" marker-end="url(#a)"/>
+  <text x="485" y="520" class="e">JSON-RPC · Streamable HTTP</text>
+
+  <!-- server B -> external -->
+  <polyline points="785,590 785,646" class="arr" marker-end="url(#a)"/>
+  <text x="820" y="622" class="e">下游凭据 / 数据</text>
+
+  <!-- bottom notes -->
+  <text x="40" y="720" class="note">Host 决定用不用 · Client 负责怎么连 · Server 负责怎么做</text>
+  <text x="40" y="744" class="note">1 Host : N Client；1 Client : 1 Server；连接建立后：initialize → tools/list → tools/call</text>
+  <text x="40" y="768" class="note">Server 只声明和执行能力，不决定模型何时调用；返回的 content 由 Host 映射成应用结果。</text>
+</svg>

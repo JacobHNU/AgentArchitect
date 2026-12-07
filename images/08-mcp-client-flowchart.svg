@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="732" viewBox="0 0 680 732" role="img">
+  <title>MCP Client 完整流程图</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray); }
+    .leader { stroke: #b8c2cc; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  </style>
+  <defs>
+    <marker id="ah-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="732" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="60" y="40" width="320" height="44" rx="8"/>
+    <text class="th" x="220" y="62" text-anchor="middle" dominant-baseline="central">连接 Server（stdio 或 Streamable HTTP）</text>
+  </g>
+  <line class="arr" x1="220" y1="84" x2="220" y2="112"/>
+  <g class="blue">
+    <rect x="60" y="116" width="320" height="56" rx="8"/>
+    <text class="th" x="220" y="134" text-anchor="middle" dominant-baseline="central">initialize → result</text>
+    <text class="ts sub" x="220" y="152" text-anchor="middle" dominant-baseline="central">协商协议版本，交换双方能力</text>
+  </g>
+  <line class="arr" x1="220" y1="172" x2="220" y2="196"/>
+  <g class="amber">
+    <polygon points="110,232 220,200 330,232 220,264"/>
+    <text class="th" x="220" y="232" text-anchor="middle" dominant-baseline="central">协议版本可接受？</text>
+  </g>
+  <line class="arr" x1="330" y1="232" x2="456" y2="232"/>
+  <text class="ts fg" x="393" y="224" text-anchor="middle">否</text>
+  <g class="amber">
+    <rect x="460" y="204" width="180" height="56" rx="8"/>
+    <text class="th" x="550" y="222" text-anchor="middle" dominant-baseline="central">断开连接</text>
+    <text class="ts sub" x="550" y="240" text-anchor="middle" dominant-baseline="central">标记 Server 不可用</text>
+  </g>
+  <line class="arr" x1="220" y1="264" x2="220" y2="292"/>
+  <text class="ts fg" x="232" y="282">是</text>
+  <g class="blue">
+    <rect x="60" y="296" width="320" height="56" rx="8"/>
+    <text class="th" x="220" y="314" text-anchor="middle" dominant-baseline="central">notifications/initialized</text>
+    <text class="ts sub" x="220" y="332" text-anchor="middle" dominant-baseline="central">通知，无 id，不需要回复</text>
+  </g>
+  <line class="arr" x1="220" y1="352" x2="220" y2="380"/>
+  <g class="blue">
+    <rect x="60" y="384" width="320" height="56" rx="8"/>
+    <text class="th" x="220" y="402" text-anchor="middle" dominant-baseline="central">tools/list → 缓存工具清单</text>
+    <text class="ts sub" x="220" y="420" text-anchor="middle" dominant-baseline="central">清单长时用 nextCursor 翻页</text>
+  </g>
+  <line class="leader" x1="384" y1="412" x2="456" y2="412"/>
+  <text class="ts mut" x="466" y="402">收到 list_changed</text>
+  <text class="ts mut" x="466" y="420">回到这一步重新拉取</text>
+  <line class="arr" x1="220" y1="440" x2="220" y2="468"/>
+  <g class="blue">
+    <rect x="60" y="472" width="320" height="56" rx="8"/>
+    <text class="th" x="220" y="490" text-anchor="middle" dominant-baseline="central">tools/call {name, arguments}</text>
+    <text class="ts sub" x="220" y="508" text-anchor="middle" dominant-baseline="central">设定超时，可发 cancelled 取消</text>
+  </g>
+  <line class="arr" x1="220" y1="528" x2="220" y2="556"/>
+  <g class="amber">
+    <polygon points="110,592 220,560 330,592 220,624"/>
+    <text class="th" x="220" y="592" text-anchor="middle" dominant-baseline="central">isError: true？</text>
+  </g>
+  <line class="arr" x1="330" y1="592" x2="456" y2="592"/>
+  <text class="ts fg" x="393" y="584" text-anchor="middle">是</text>
+  <g class="amber">
+    <rect x="460" y="564" width="180" height="56" rx="8"/>
+    <text class="th" x="550" y="582" text-anchor="middle" dominant-baseline="central">转成失败 observation</text>
+    <text class="ts sub" x="550" y="600" text-anchor="middle" dominant-baseline="central">交给 Agent 循环处理</text>
+  </g>
+  <line class="arr" x1="220" y1="624" x2="220" y2="652"/>
+  <text class="ts fg" x="232" y="644">否</text>
+  <g class="blue">
+    <rect x="60" y="656" width="320" height="56" rx="8"/>
+    <text class="th" x="220" y="674" text-anchor="middle" dominant-baseline="central">结果映射为应用层 observation</text>
+    <text class="ts sub" x="220" y="692" text-anchor="middle" dominant-baseline="central">返回 Host 和 LLM，内容只作为数据</text>
+  </g>
+</svg>

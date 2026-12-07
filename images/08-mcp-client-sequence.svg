@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="470" viewBox="0 0 680 470" role="img">
+  <title>Client 与 Server 的握手、发现、调用时序</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .req { stroke: #2f7de1; stroke-width: 1.5; fill: none; marker-end: url(#ah-blue); }
+    .res { stroke: #e0654f; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; marker-end: url(#ah-coral); }
+    .leader { stroke: #b8c2cc; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+    .life { stroke: #c9d2dc; stroke-width: 1; stroke-dasharray: 4 4; fill: none; }
+  </style>
+  <defs>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#2f7de1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ah-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#e0654f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="470" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="60" y="30" width="200" height="44" rx="8"/>
+    <text class="th" x="160" y="52" text-anchor="middle" dominant-baseline="central">Client</text>
+  </g>
+  <rect class="box" x="420" y="30" width="200" height="44" rx="8"/>
+  <text class="th fg" x="520" y="52" text-anchor="middle" dominant-baseline="central">Server</text>
+  <line class="life" x1="160" y1="74" x2="160" y2="440"/>
+  <line class="life" x1="520" y1="74" x2="520" y2="440"/>
+
+  <line class="req" x1="160" y1="120" x2="514" y2="120"/>
+  <text class="ts fg" x="340" y="110" text-anchor="middle">① initialize（版本、能力、clientInfo）</text>
+  <line class="res" x1="520" y1="165" x2="166" y2="165"/>
+  <text class="ts fg" x="340" y="155" text-anchor="middle">② result（版本、能力、serverInfo）</text>
+  <text class="ts mut" x="640" y="165" text-anchor="end">握手</text>
+  <line class="leader" x1="560" y1="187" x2="640" y2="187"/>
+
+  <line class="req" x1="160" y1="210" x2="514" y2="210"/>
+  <text class="ts fg" x="340" y="200" text-anchor="middle">③ notifications/initialized（通知，无 id）</text>
+  <line class="req" x1="160" y1="255" x2="514" y2="255"/>
+  <text class="ts fg" x="340" y="245" text-anchor="middle">④ tools/list</text>
+  <line class="res" x1="520" y1="300" x2="166" y2="300"/>
+  <text class="ts fg" x="340" y="290" text-anchor="middle">⑤ tools[] 与 nextCursor</text>
+  <text class="ts mut" x="640" y="300" text-anchor="end">发现</text>
+  <line class="leader" x1="560" y1="322" x2="640" y2="322"/>
+
+  <line class="req" x1="160" y1="345" x2="514" y2="345"/>
+  <text class="ts fg" x="340" y="335" text-anchor="middle">⑥ tools/call（name、arguments）</text>
+  <line class="res" x1="520" y1="390" x2="166" y2="390"/>
+  <text class="ts fg" x="340" y="380" text-anchor="middle">⑦ content、structuredContent、isError</text>
+  <text class="ts mut" x="640" y="390" text-anchor="end">调用</text>
+</svg>

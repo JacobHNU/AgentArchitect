@@ -13,8 +13,9 @@
 | [05 科技新闻简报实战](notebooks/05科技新闻简报实战.ipynb)                         | 综合实战           | 需求与验收 → DAG 流程分析 → 五层产品架构；契约优先 + Adapter 模式；LLM 打标签（分类/重要性/`story_key`）、代码守规则（排序/裁剪）；先裁剪再摘要 + evidence 证据校验；txt / md / json 三格式交付                                    |
 | [06 模型如何规划并调用工具](notebooks/06模型如何规划并调用工具.ipynb)             | Function calling 回路 | 应用级契约（`ActionProposal / ActionCall / Observation / LoopState`）；显式 while 与 TriggerFlow 两种回路；ModelRequest 生命周期；ToolResolver；审批暂停恢复；真实 LLM + Bing News RSS + 网页抓取 |
 | [07 管理 Agent 的行动能力](notebooks/07管理Agent的行动能力.ipynb)                   | Action Manager      | 把 action 归一为 `name / description / args / func`；`register` 与装饰器；按名称读取单个/一组工具说明；统一调用并接回 `Observation`；工具爆炸与非函数 action 的后续问题 |
+| [08 MCP 协议（上）：Server、Client 与 Host](notebooks/08MCP协议（上）——Server、Client与Host.ipynb) | MCP 协议 | 从本地 action 到外部能力；Host / Client / Server 职责；fastmcp 最简 Server / Client（`initialize / tools/list / tools/call`）；Tools / Resources / Prompts 三类原语；传输、鉴权透传与协议语言分离 |
 
-配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期（SVG + drawio 源文件）。
+配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期、08 MCP 架构 / Client 时序 / Client 流程 / 四层错误（SVG + drawio 源文件）。
 
 ## 目录结构
 
@@ -26,7 +27,8 @@
 │   ├── 04多步流程编排与条件分支.ipynb
 │   ├── 05科技新闻简报实战.ipynb
 │   ├── 06模型如何规划并调用工具.ipynb
-│   └── 07管理Agent的行动能力.ipynb
+│   ├── 07管理Agent的行动能力.ipynb
+│   └── 08MCP协议（上）——Server、Client与Host.ipynb
 ├── src/         契约配置代码
 │   ├── contract_config.py        # YAML 业务契约加载器：加载、编译 output spec、与 pydantic 守卫做漂移检查
 │   ├── config/job_posting.yaml   # 招聘信息抽取契约（角色、缺失值策略、规则、输出结构）
@@ -37,6 +39,7 @@
 │       ├── news_briefing/            # 05 科技新闻简报：多源采集 → LLM 标注 → 去重排序 → 摘要渲染
 │       ├── research_agent/           # 06 ReAct 回路：契约、请求生命周期、TriggerFlow、真实 LLM 工具调用
 │       ├── action_manager/           # 07 Action Manager：注册、信息读取、统一调用
+│       ├── mcp_intelligence/         # 08 MCP 最小联调：fastmcp Server / Client / Observation 映射
 │       └── requirements.txt
 └── images/      图表资源（SVG / PNG / drawio 源文件）
 ```
@@ -44,7 +47,7 @@
 ## 运行环境
 
 - Python 3.10+
-- 依赖：笔记本用 `openai`、`python-dotenv`、`pydantic`、`pyyaml`；`src/code/` 双实现另需 `langgraph`、`agently`，一次性安装：`pip install -r src/code/requirements.txt`
+- 依赖：笔记本用 `openai`、`python-dotenv`、`pydantic`、`pyyaml`；`src/code/` 双实现另需 `langgraph`、`agently`、`fastmcp`，一次性安装：`pip install -r src/code/requirements.txt`
 
 ## 运行 src/code 流水线
 
@@ -74,3 +77,11 @@ python -m src.code.action_manager.example       # 07 完整样例
 ```
 
 测试：`python -m pytest src/code/research_agent/tests src/code/action_manager/tests`。
+
+08 MCP 最小联调（Client 拉起 stdio Server，跑通 `initialize → tools/list → tools/call`，结果映射为 `Observation`）：
+
+```bash
+python -m src.code.mcp_intelligence.main
+```
+
+测试：`python -m pytest src/code/mcp_intelligence/tests`。

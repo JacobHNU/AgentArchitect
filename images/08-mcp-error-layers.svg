@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="204" viewBox="0 0 680 204" role="img">
+  <title>MCP 四类错误的发生位置</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .req { stroke: #2f7de1; stroke-width: 1.5; fill: none; marker-end: url(#ah-blue); }
+    .res { stroke: #e0654f; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; marker-end: url(#ah-coral); }
+  </style>
+  <defs>
+    <marker id="ah-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#2f7de1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="ah-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#e0654f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="204" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="40" y="70" width="110" height="44" rx="8"/>
+    <text class="th" x="95" y="92" text-anchor="middle" dominant-baseline="central">Client</text>
+  </g>
+  <rect class="box" x="530" y="70" width="110" height="44" rx="8"/>
+  <text class="th fg" x="585" y="92" text-anchor="middle" dominant-baseline="central">Server</text>
+  <line class="req" x1="150" y1="92" x2="524" y2="92"/>
+  <text class="ts mut" x="340" y="112" text-anchor="middle">请求：发出前校验，传输途中可能中断</text>
+  <circle cx="230" cy="92" r="7" fill="#2f7de1"/>
+  <text class="ts fg" x="230" y="40" text-anchor="middle">① 应用校验层</text>
+  <text class="ts mut" x="230" y="58" text-anchor="middle">请求发出前，在 Client 侧拒绝</text>
+  <circle cx="430" cy="92" r="7" fill="#2f7de1"/>
+  <text class="ts fg" x="430" y="40" text-anchor="middle">② 传输层</text>
+  <text class="ts mut" x="430" y="58" text-anchor="middle">连接断开、进程退出、超时</text>
+  <line class="res" x1="530" y1="150" x2="156" y2="150"/>
+  <circle cx="450" cy="150" r="7" fill="#e0654f"/>
+  <text class="ts fg" x="450" y="176" text-anchor="middle">③ JSON-RPC 层：响应里有 error 字段</text>
+  <text class="ts mut" x="450" y="194" text-anchor="middle">协议错误，记录并修正调用方</text>
+  <circle cx="250" cy="150" r="7" fill="#e0654f"/>
+  <text class="ts fg" x="250" y="176" text-anchor="middle">④ 工具执行层：result 里 isError 为 true</text>
+  <text class="ts mut" x="250" y="194" text-anchor="middle">正常响应，转成 observation</text>
+</svg>

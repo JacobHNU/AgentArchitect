@@ -6,3 +6,4 @@ pyyaml
 httpx
 feedparser
 pytest
+fastmcp
