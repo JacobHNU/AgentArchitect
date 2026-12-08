@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="700" viewBox="0 0 680 700" role="img">
+  <title>Host 侧整合总览：本地函数与 MCP 工具注册进同一个 ActionManager</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray); }
+    .leader { stroke: #b8c2cc; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  </style>
+  <defs>
+    <marker id="ah-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="700" fill="#ffffff"/>
+
+  <!-- 两个来源 -->
+  <g class="blue">
+    <rect x="40" y="40" width="290" height="72" rx="8"/>
+    <text class="th" x="185" y="62" text-anchor="middle" dominant-baseline="central">本地函数（07）</text>
+    <text class="ts sub" x="185" y="86" text-anchor="middle" dominant-baseline="central">summarize · format_brief</text>
+  </g>
+  <rect class="box" x="350" y="40" width="290" height="72" rx="8"/>
+  <text class="th fg" x="495" y="62" text-anchor="middle" dominant-baseline="central">MCP Server × N（08）</text>
+  <text class="ts mut" x="495" y="86" text-anchor="middle" dominant-baseline="central">technews · notes：initialize → tools/list</text>
+
+  <!-- 适配层：只有远程工具经过 -->
+  <rect class="box" x="350" y="150" width="290" height="64" rx="8"/>
+  <text class="th fg" x="495" y="170" text-anchor="middle" dominant-baseline="central">MCPToolAdapter（9.2）</text>
+  <text class="ts mut" x="495" y="191" text-anchor="middle" dominant-baseline="central">tool → 07 的 ActionSpec：name 加命名空间</text>
+  <text class="ts mut" x="495" y="206" text-anchor="middle" dominant-baseline="central">args 保留 inputSchema · func = 远程调用</text>
+  <line class="arr" x1="495" y1="112" x2="495" y2="146"/>
+
+  <!-- 唯一的目录 -->
+  <g class="blue">
+    <rect x="150" y="256" width="380" height="64" rx="8"/>
+    <text class="th" x="340" y="276" text-anchor="middle" dominant-baseline="central">ActionManager：唯一的能力目录（07 + 9.3）</text>
+    <text class="ts sub" x="340" y="297" text-anchor="middle" dominant-baseline="central">本地 action 与远程工具同目录 · 重名拒绝 · 刷新与失效</text>
+  </g>
+  <polyline class="arr" points="185,112 185,252"/>
+  <text class="ts mut" x="175" y="188" text-anchor="end">register（本地）</text>
+  <polyline class="arr" points="495,214 495,252"/>
+  <text class="ts mut" x="484" y="238" text-anchor="end">manager.register（远程工具）</text>
+
+  <!-- palette -->
+  <g class="amber">
+    <rect x="150" y="360" width="380" height="64" rx="8"/>
+    <text class="th" x="340" y="380" text-anchor="middle" dominant-baseline="central">palette：名称清单 → get_infos（9.5）</text>
+    <text class="ts sub" x="340" y="401" text-anchor="middle" dominant-baseline="central">模型只看到当前 agent 被授权、且可用的工具</text>
+  </g>
+  <line class="arr" x1="340" y1="320" x2="340" y2="356"/>
+
+  <!-- ReAct 回路 -->
+  <g class="blue">
+    <rect x="150" y="464" width="380" height="64" rx="8"/>
+    <text class="th" x="340" y="484" text-anchor="middle" dominant-baseline="central">06 的 ReAct 回路</text>
+    <text class="ts sub" x="340" y="505" text-anchor="middle" dominant-baseline="central">ActionProposal → ActionCall（远程写工具先过审批暂停）</text>
+  </g>
+  <line class="arr" x1="340" y1="424" x2="340" y2="460"/>
+
+  <!-- 统一调用 -->
+  <rect class="box" x="150" y="568" width="380" height="64" rx="8"/>
+  <text class="th fg" x="340" y="588" text-anchor="middle" dominant-baseline="central">manager.call(name, arguments)（9.4）</text>
+  <text class="ts mut" x="340" y="609" text-anchor="middle" dominant-baseline="central">本地 → 进程内调用；远程 → func 就是 bridge 的远程调用</text>
+  <line class="arr" x1="340" y1="528" x2="340" y2="564"/>
+
+  <!-- Observation -->
+  <g class="amber">
+    <rect x="150" y="660" width="380" height="36" rx="8"/>
+    <text class="th" x="340" y="678" text-anchor="middle" dominant-baseline="central">Observation：ok · data · error · meta.layer</text>
+  </g>
+  <line class="arr" x1="340" y1="632" x2="340" y2="656"/>
+</svg>

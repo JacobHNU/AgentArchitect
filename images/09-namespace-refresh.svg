@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="600" viewBox="0 0 680 600" role="img">
+  <title>命名空间与刷新：多个 Server 的同名工具在目录中唯一；Server 在线与不可用之间切换</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray); }
+    .leader { stroke: #b8c2cc; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  </style>
+  <defs>
+    <marker id="ah-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="600" fill="#ffffff"/>
+
+  <!-- 上半部分：命名空间 -->
+  <text class="th fg" x="40" y="32">命名空间：{server}.{tool}</text>
+  <rect class="box" x="40" y="48" width="180" height="72" rx="8"/>
+  <text class="th fg" x="130" y="70" text-anchor="middle" dominant-baseline="central">Server alpha</text>
+  <text class="ts mut" x="130" y="93" text-anchor="middle" dominant-baseline="central">search · browse · save</text>
+  <rect class="box" x="250" y="48" width="180" height="72" rx="8"/>
+  <text class="th fg" x="340" y="70" text-anchor="middle" dominant-baseline="central">Server beta</text>
+  <text class="ts mut" x="340" y="93" text-anchor="middle" dominant-baseline="central">search · browse · save</text>
+  <g class="blue">
+    <rect x="460" y="48" width="180" height="72" rx="8"/>
+    <text class="th" x="550" y="70" text-anchor="middle" dominant-baseline="central">本地函数（07）</text>
+    <text class="ts sub" x="550" y="93" text-anchor="middle" dominant-baseline="central">summarize · format_brief</text>
+  </g>
+  <g class="blue">
+    <rect x="40" y="160" width="600" height="72" rx="8"/>
+    <text class="th" x="340" y="182" text-anchor="middle" dominant-baseline="central">ActionManager：名称必须唯一</text>
+    <text class="ts sub" x="340" y="205" text-anchor="middle" dominant-baseline="central">alpha.search · alpha.browse · beta.search · … · summarize · format_brief</text>
+  </g>
+  <line class="arr" x1="130" y1="120" x2="130" y2="156"/>
+  <line class="arr" x1="340" y1="120" x2="340" y2="156"/>
+  <line class="arr" x1="550" y1="120" x2="550" y2="156"/>
+  <text class="ts mut" x="40" y="258">原始名称相同的 search，在目录里是两个工具；本地函数和远程工具在同一个目录里，重名时 register 直接报错。</text>
+
+  <!-- 下半部分：刷新与失效 -->
+  <text class="th fg" x="40" y="300">刷新与失效：Server 的两种状态</text>
+  <g class="blue">
+    <rect x="60" y="340" width="200" height="64" rx="8"/>
+    <text class="th" x="160" y="360" text-anchor="middle" dominant-baseline="central">available</text>
+    <text class="ts sub" x="160" y="381" text-anchor="middle" dominant-baseline="central">进入 palette，可被模型选择</text>
+  </g>
+  <g class="amber">
+    <rect x="420" y="340" width="200" height="64" rx="8"/>
+    <text class="th" x="520" y="360" text-anchor="middle" dominant-baseline="central">unavailable</text>
+    <text class="ts sub" x="520" y="381" text-anchor="middle" dominant-baseline="central">不进入 palette，调用返回失败</text>
+  </g>
+  <line class="arr" x1="260" y1="356" x2="416" y2="356"/>
+  <text class="ts fg" x="340" y="332" text-anchor="middle">传输错误 / 刷新失败</text>
+  <text class="ts fg" x="340" y="347" text-anchor="middle">健康检查失败</text>
+  <line class="arr" x1="420" y1="388" x2="264" y2="388"/>
+  <text class="ts fg" x="340" y="410" text-anchor="middle">refresh 成功（重新 tools/list）</text>
+
+  <rect class="box" x="60" y="440" width="560" height="76" rx="8"/>
+  <text class="th fg" x="340" y="460" text-anchor="middle" dominant-baseline="central">refresh 的差异报告</text>
+  <text class="ts mut" x="340" y="482" text-anchor="middle" dominant-baseline="central">added：新工具 · changed：描述 / schema / 注解变了，需要重新审查</text>
+  <text class="ts mut" x="340" y="500" text-anchor="middle" dominant-baseline="central">removed：Server 已移除，条目保留并标记为 tool_unavailable</text>
+  <line class="leader" x1="520" y1="404" x2="520" y2="436"/>
+  <text class="ts mut" x="60" y="552">触发时机：收到 list_changed 通知、定时轮询、传输层错误之后；</text>
+  <text class="ts mut" x="60" y="572">不要等模型调用失败才发现 Server 已经变了。</text>
+</svg>

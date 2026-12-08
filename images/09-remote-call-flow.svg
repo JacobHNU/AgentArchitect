@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="656" viewBox="0 0 680 656" role="img">
+  <title>一次远程调用：从模型提案到 Observation，四层错误的发生位置</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray); }
+    .leader { stroke: #b8c2cc; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+  </style>
+  <defs>
+    <marker id="ah-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="680" height="656" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="40" y="24" width="360" height="56" rx="8"/>
+    <text class="th" x="220" y="42" text-anchor="middle" dominant-baseline="central">模型提案：technews.save_report</text>
+    <text class="ts sub" x="220" y="60" text-anchor="middle" dominant-baseline="central">arguments = {title, content}</text>
+  </g>
+  <line class="arr" x1="220" y1="80" x2="220" y2="104"/>
+  <rect class="box" x="40" y="108" width="360" height="56" rx="8"/>
+  <text class="th fg" x="220" y="126" text-anchor="middle" dominant-baseline="central">manager.call：目录查找 get(name)</text>
+  <text class="ts mut" x="220" y="145" text-anchor="middle" dominant-baseline="central">未知名称 → KeyError（配置错误，与 07 一致）</text>
+  <text class="ts mut" x="412" y="124">已标记不可用 → tool_unavailable</text>
+  <text class="ts mut" x="412" y="142">条目留在目录里，请求不发出</text>
+  <line class="arr" x1="220" y1="164" x2="220" y2="188"/>
+  <g class="amber">
+    <polygon points="70,236 220,192 370,236 220,280"/>
+    <text class="th" x="220" y="228" text-anchor="middle" dominant-baseline="central">① 应用校验层</text>
+    <text class="ts sub" x="220" y="248" text-anchor="middle" dominant-baseline="central">用 Server 的 inputSchema 校验参数</text>
+  </g>
+  <line class="arr" x1="370" y1="236" x2="436" y2="236"/>
+  <text class="ts fg" x="403" y="228" text-anchor="middle">不通过</text>
+  <g class="amber">
+    <rect x="440" y="208" width="200" height="56" rx="8"/>
+    <text class="th" x="540" y="226" text-anchor="middle" dominant-baseline="central">invalid_arguments</text>
+    <text class="ts sub" x="540" y="245" text-anchor="middle" dominant-baseline="central">请求不发出，Host 直接拒绝</text>
+  </g>
+  <line class="arr" x1="220" y1="280" x2="220" y2="304"/>
+  <text class="ts fg" x="232" y="298">通过</text>
+  <rect class="box" x="40" y="308" width="360" height="56" rx="8"/>
+  <text class="th fg" x="220" y="326" text-anchor="middle" dominant-baseline="central">client.call_tool（② 传输层 · ③ JSON-RPC 层）</text>
+  <text class="ts mut" x="220" y="345" text-anchor="middle" dominant-baseline="central">连接断开 / 超时 · 响应里的 error 字段</text>
+  <line class="arr" x1="220" y1="364" x2="220" y2="388"/>
+  <rect class="box" x="40" y="392" width="360" height="48" rx="8"/>
+  <text class="th fg" x="220" y="416" text-anchor="middle" dominant-baseline="central">Server 执行工具，返回 content / isError</text>
+  <line class="arr" x1="220" y1="440" x2="220" y2="464"/>
+  <g class="amber">
+    <polygon points="90,512 220,468 350,512 220,556"/>
+    <text class="th" x="220" y="512" text-anchor="middle" dominant-baseline="central">④ isError 为 true？</text>
+  </g>
+  <line class="arr" x1="350" y1="512" x2="436" y2="512"/>
+  <text class="ts fg" x="393" y="504" text-anchor="middle">是</text>
+  <g class="amber">
+    <rect x="440" y="484" width="200" height="56" rx="8"/>
+    <text class="th" x="540" y="502" text-anchor="middle" dominant-baseline="central">tool_error</text>
+    <text class="ts sub" x="540" y="521" text-anchor="middle" dominant-baseline="central">Observation(ok=False)，交给循环</text>
+  </g>
+  <line class="arr" x1="220" y1="556" x2="220" y2="580"/>
+  <text class="ts fg" x="232" y="574">否</text>
+  <g class="blue">
+    <rect x="40" y="584" width="360" height="48" rx="8"/>
+    <text class="th" x="220" y="600" text-anchor="middle" dominant-baseline="central">Observation(ok=True, data)</text>
+    <text class="ts sub" x="220" y="619" text-anchor="middle" dominant-baseline="central">untrusted=true · injection_suspected 告警</text>
+  </g>
+
+  <!-- 传输层失败的副作用 -->
+  <line class="leader" x1="400" y1="336" x2="436" y2="336"/>
+  <g class="amber">
+    <rect x="440" y="308" width="200" height="56" rx="8"/>
+    <text class="th" x="540" y="326" text-anchor="middle" dominant-baseline="central">transport_error</text>
+    <text class="ts sub" x="540" y="345" text-anchor="middle" dominant-baseline="central">该 Server 的工具全部标记不可用</text>
+  </g>
+  <text class="ts mut" x="440" y="384">直到下一次 refresh 成功；期间调用返回失败</text>
+</svg>

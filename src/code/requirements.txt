@@ -7,3 +7,4 @@ httpx
 feedparser
 pytest
 fastmcp
+jsonschema
