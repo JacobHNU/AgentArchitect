@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="720" viewBox="0 0 700 720" role="img">
+  <title>一条候选指令的完整生命周期：从模型生成到以执行证据验收</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .green rect, .green polygon { fill: #eaf7ee; stroke: #6fbf8b; stroke-width: 0.5; }
+    .green text { fill: #14532d; }
+    .green .sub { fill: #3d6b4f; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray10b); }
+  </style>
+  <defs>
+    <marker id="ah-gray10b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="700" height="720" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="60" y="20" width="300" height="64" rx="8"/>
+    <text class="th" x="210" y="42" text-anchor="middle" dominant-baseline="central">① 真实模型生成（§7）</text>
+    <text class="ts sub" x="210" y="64" text-anchor="middle" dominant-baseline="central">回复 = 散文 + 一段 ```python 围栏代码</text>
+  </g>
+  <line class="arr" x1="210" y1="84" x2="210" y2="106"/>
+
+  <rect class="box" x="60" y="110" width="300" height="72" rx="8"/>
+  <text class="th fg" x="210" y="132" text-anchor="middle" dominant-baseline="central">② host 预处理（§8）</text>
+  <text class="ts mut" x="210" y="154" text-anchor="middle" dominant-baseline="central">围栏提取 → dedent → 去BOM → 统一换行</text>
+  <text class="ts mut" x="210" y="172" text-anchor="middle" dominant-baseline="central">多段围栏 = AMBIGUOUS_BLOCKS；算 sha256 指纹</text>
+
+  <line class="arr" x1="210" y1="182" x2="210" y2="204"/>
+
+  <g class="amber">
+    <rect x="60" y="208" width="300" height="80" rx="8"/>
+    <text class="th" x="210" y="230" text-anchor="middle" dominant-baseline="central">③ AST 白名单检查（§8）</text>
+    <text class="ts sub" x="210" y="252" text-anchor="middle" dominant-baseline="central">WL_NODE / WL_NAME / WL_ATTR /</text>
+    <text class="ts sub" x="210" y="270" text-anchor="middle" dominant-baseline="central">WL_LITERAL_SIZE / WL_BIND_BUILTIN</text>
+  </g>
+
+  <g class="amber">
+    <polygon points="440,288 560,244 680,288 560,332"/>
+    <text class="th" x="560" y="280" text-anchor="middle" dominant-baseline="central">verdict？</text>
+    <text class="ts sub" x="560" y="302" text-anchor="middle" dominant-baseline="central">检查报告 Report(hits)</text>
+  </g>
+  <line class="arr" x1="360" y1="248" x2="436" y2="280"/>
+
+  <rect class="box" x="440" y="356" width="240" height="72" rx="8"/>
+  <text class="th fg" x="560" y="378" text-anchor="middle" dominant-baseline="central">reject：拒绝原因回填循环</text>
+  <text class="ts mut" x="560" y="400" text-anchor="middle" dominant-baseline="central">Observation(ok=False)</text>
+  <text class="ts mut" x="560" y="418" text-anchor="middle" dominant-baseline="central">error 带 rule_id 与行列号，模型据此改写</text>
+  <path class="arr" d="M560 332 L560 356"/>
+  <path class="arr" d="M440 392 C 210 430, 210 560, 210 600"/>
+
+  <line class="arr" x1="210" y1="288" x2="210" y2="310"/>
+  <text class="ts fg" x="222" y="304">allow</text>
+
+  <rect class="box" x="60" y="314" width="300" height="56" rx="8"/>
+  <text class="th fg" x="210" y="334" text-anchor="middle" dominant-baseline="central">④ 二次编译到字节码（§8）</text>
+  <text class="ts mut" x="210" y="356" text-anchor="middle" dominant-baseline="central">抓 AST 阶段查不出的作用域错误</text>
+
+  <line class="arr" x1="210" y1="370" x2="210" y2="392"/>
+
+  <g class="green">
+    <rect x="60" y="396" width="300" height="96" rx="8"/>
+    <text class="th" x="210" y="418" text-anchor="middle" dominant-baseline="central">⑤ docker 独立执行环境（§6/§9）</text>
+    <text class="ts sub" x="210" y="440" text-anchor="middle" dominant-baseline="central">--read-only --network none --cap-drop ALL</text>
+    <text class="ts sub" x="210" y="458" text-anchor="middle" dominant-baseline="central">--memory --cpus --pids-limit + host 超时</text>
+    <text class="ts sub" x="210" y="476" text-anchor="middle" dominant-baseline="central">python -I -X utf8 runner.py candidate out</text>
+  </g>
+
+  <line class="arr" x1="210" y1="492" x2="210" y2="514"/>
+
+  <rect class="box" x="60" y="518" width="300" height="64" rx="8"/>
+  <text class="th fg" x="210" y="540" text-anchor="middle" dominant-baseline="central">⑥ 执行证据（§9）</text>
+  <text class="ts mut" x="210" y="562" text-anchor="middle" dominant-baseline="central">exit_code · duration · OOMKilled · result.json</text>
+  <text class="ts mut" x="210" y="580" text-anchor="middle" dominant-baseline="central">超时 → docker rm -f；结果只认文件</text>
+
+  <line class="arr" x1="210" y1="582" x2="210" y2="604"/>
+
+  <g class="amber">
+    <rect x="60" y="608" width="300" height="72" rx="8"/>
+    <text class="th" x="210" y="630" text-anchor="middle" dominant-baseline="central">⑦ 通过条件五要件（§10）</text>
+    <text class="ts sub" x="210" y="652" text-anchor="middle" dominant-baseline="central">allow ∧ exit 0 ∧ 文件存在 ∧ 可解析 ∧ status=ok</text>
+    <text class="ts sub" x="210" y="670" text-anchor="middle" dominant-baseline="central">缺一即失败，不看模型怎么说</text>
+  </g>
+
+  <line class="arr" x1="360" y1="644" x2="452" y2="644"/>
+  <g class="blue">
+    <rect x="456" y="616" width="220" height="56" rx="8"/>
+    <text class="th" x="566" y="636" text-anchor="middle" dominant-baseline="central">Observation 回填模型</text>
+    <text class="ts sub" x="566" y="658" text-anchor="middle" dominant-baseline="central">meta 携带执行证据</text>
+  </g>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="640" viewBox="0 0 720 640" role="img">
+  <title>三类能力的接入位置：前两类预先注册进 ActionManager，第三类经通用入口进入沙盒</title>
+  <style>
+    .th { font: 500 14px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .ts { font: 400 12px "Microsoft YaHei", "PingFang SC", sans-serif; }
+    .fg { fill: #1f2933; }
+    .mut { fill: #6b7785; }
+    .box { fill: #f3f5f8; stroke: #c9d2dc; stroke-width: 0.5; }
+    .blue rect, .blue polygon { fill: #eaf2ff; stroke: #7aa7e6; stroke-width: 0.5; }
+    .blue text { fill: #16335c; }
+    .blue .sub { fill: #4a6285; }
+    .amber rect, .amber polygon { fill: #fff4dc; stroke: #e0b25a; stroke-width: 0.5; }
+    .amber text { fill: #6b4a08; }
+    .amber .sub { fill: #86642a; }
+    .green rect, .green polygon { fill: #eaf7ee; stroke: #6fbf8b; stroke-width: 0.5; }
+    .green text { fill: #14532d; }
+    .green .sub { fill: #3d6b4f; }
+    .arr { stroke: #6b7785; stroke-width: 1.5; fill: none; marker-end: url(#ah-gray10); }
+  </style>
+  <defs>
+    <marker id="ah-gray10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="720" height="640" fill="#ffffff"/>
+
+  <g class="blue">
+    <rect x="230" y="20" width="260" height="52" rx="8"/>
+    <text class="th" x="360" y="40" text-anchor="middle" dominant-baseline="central">模型（06 的循环不变）</text>
+    <text class="ts sub" x="360" y="58" text-anchor="middle" dominant-baseline="central">ActionProposal → ActionCall → Observation</text>
+  </g>
+  <line class="arr" x1="250" y1="72" x2="180" y2="104"/>
+  <line class="arr" x1="470" y1="72" x2="540" y2="104"/>
+  <text class="ts mut" x="140" y="94" text-anchor="middle">选用已有能力</text>
+  <text class="ts mut" x="586" y="94" text-anchor="middle">自己造能力（本课新增）</text>
+
+  <rect class="box" x="40" y="108" width="300" height="168" rx="8"/>
+  <text class="th fg" x="190" y="130" text-anchor="middle" dominant-baseline="central">ActionManager 目录（07）</text>
+  <text class="ts fg" x="60" y="164">① host 开发者预注册的本地函数（07）</text>
+  <text class="ts fg" x="60" y="192">② MCP Server 远程工具（08/09）</text>
+  <text class="ts mut" x="60" y="224">共同点：模型提出行动之前，</text>
+  <text class="ts mut" x="60" y="244">这些名字就已经在目录里，模型只能选用。</text>
+
+  <g class="amber">
+    <rect x="420" y="108" width="260" height="120" rx="8"/>
+    <text class="th" x="550" y="130" text-anchor="middle" dominant-baseline="central">③ 通用入口 sandbox.run_python</text>
+    <text class="ts sub" x="550" y="154" text-anchor="middle" dominant-baseline="central">arguments 里多一个 code 字段：</text>
+    <text class="ts sub" x="550" y="174" text-anchor="middle" dominant-baseline="central">模型想要的能力，自己写成指令文本。</text>
+    <text class="ts sub" x="550" y="196" text-anchor="middle" dominant-baseline="central">文本运行前不存在于任何名单里。</text>
+  </g>
+
+  <line class="arr" x1="550" y1="228" x2="550" y2="256"/>
+  <text class="th fg" x="550" y="274" text-anchor="middle">三层防线（§4–§10）</text>
+
+  <rect class="box" x="420" y="288" width="260" height="64" rx="8"/>
+  <text class="th fg" x="550" y="310" text-anchor="middle" dominant-baseline="central">第 1 层 · 名单过滤（§4/§8）</text>
+  <text class="ts mut" x="550" y="334" text-anchor="middle" dominant-baseline="central">只决定是否放行，不是边界</text>
+
+  <line class="arr" x1="550" y1="352" x2="550" y2="378"/>
+
+  <g class="green">
+    <rect x="420" y="382" width="260" height="64" rx="8"/>
+    <text class="th" x="550" y="404" text-anchor="middle" dominant-baseline="central">第 2 层 · 独立执行环境（§6/§9）</text>
+    <text class="ts sub" x="550" y="428" text-anchor="middle" dominant-baseline="central">docker 容器限定指令的实际影响</text>
+  </g>
+
+  <line class="arr" x1="550" y1="446" x2="550" y2="472"/>
+
+  <rect class="box" x="420" y="476" width="260" height="64" rx="8"/>
+  <text class="th fg" x="550" y="498" text-anchor="middle" dominant-baseline="central">第 3 层 · 证据验收（§10）</text>
+  <text class="ts mut" x="550" y="522" text-anchor="middle" dominant-baseline="central">通过条件：exit 0 且 result.json 合法</text>
+
+  <path class="arr" d="M420 508 C 120 508, 120 400, 158 300"/>
+  <path class="arr" d="M158 300 C 130 220, 150 120, 230 62"/>
+  <text class="ts mut" x="118" y="330" text-anchor="middle"> Observation 回填</text>
+  <text class="ts mut" x="118" y="350" text-anchor="middle">（带执行证据的观察，</text>
+  <text class="ts mut" x="118" y="370" text-anchor="middle">失败原因让模型改方案）</text>
+</svg>
