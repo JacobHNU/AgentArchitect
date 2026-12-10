@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 620" width="100%" role="img" aria-label="飞书接入流程：开发者后台配置、本地 Host 运行与验证点">
+  <rect width="1400" height="620" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#555555"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#82B366"/>
+    </marker>
+    <style>
+      .t { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 18px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .lane { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #333333; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .chk { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #3A7D3A; text-anchor: middle; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; }
+      .arr { fill: none; stroke: #555555; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .arrg { fill: none; stroke: #82B366; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+      .top { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .bottom { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .agent { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .verifyline { stroke: #82B366; stroke-width: 1; stroke-dasharray: 4 4; }
+    </style>
+  </defs>
+
+  <text x="700" y="36" class="t">飞书接入流程：后台配置 → 本地运行</text>
+  <text x="700" y="62" class="sub">先让应用可见、可订阅；再让长连接收消息、Agent 回复、文档落盘</text>
+
+  <!-- lane 1 -->
+  <text x="40" y="98" class="lane">① 飞书开发者后台（一次性配置）</text>
+
+  <rect x="40" y="118" width="220" height="90" rx="8" class="top"/>
+  <text x="150" y="148" class="b">创建企业自建应用</text>
+  <text x="150" y="170" class="bs">App ID / App Secret</text>
+  <text x="150" y="188" class="bs">应用身份与凭证</text>
+
+  <rect x="290" y="118" width="220" height="90" rx="8" class="top"/>
+  <text x="400" y="148" class="b">开启机器人能力</text>
+  <text x="400" y="170" class="bs">私聊 / 群聊 @</text>
+  <text x="400" y="188" class="bs">机器人可见性</text>
+
+  <rect x="540" y="118" width="220" height="90" rx="8" class="top"/>
+  <text x="650" y="148" class="b">申请权限</text>
+  <text x="650" y="170" class="bs">im:message / docx:document</text>
+  <text x="650" y="188" class="bs">最小权限</text>
+
+  <rect x="790" y="118" width="220" height="90" rx="8" class="top"/>
+  <text x="900" y="148" class="b">配置事件订阅</text>
+  <text x="900" y="170" class="bs">使用长连接</text>
+  <text x="900" y="188" class="bs">im.message.receive_v1</text>
+
+  <rect x="1040" y="118" width="220" height="90" rx="8" class="top"/>
+  <text x="1150" y="148" class="b">发布 &amp; 可用范围</text>
+  <text x="1150" y="170" class="bs">管理员审核</text>
+  <text x="1150" y="188" class="bs">测试成员 / 部门</text>
+
+  <line x1="260" y1="163" x2="286" y2="163" class="arr" marker-end="url(#a)"/>
+  <line x1="510" y1="163" x2="536" y2="163" class="arr" marker-end="url(#a)"/>
+  <line x1="760" y1="163" x2="786" y2="163" class="arr" marker-end="url(#a)"/>
+  <line x1="1010" y1="163" x2="1036" y2="163" class="arr" marker-end="url(#a)"/>
+
+  <!-- lane 2 -->
+  <text x="40" y="330" class="lane">② 本地 Host（运行时）</text>
+
+  <rect x="40" y="348" width="180" height="100" rx="8" class="bottom"/>
+  <text x="130" y="376" class="b">读取配置</text>
+  <text x="130" y="397" class="bs">.env：APP_ID</text>
+  <text x="130" y="414" class="bs">APP_SECRET</text>
+  <text x="130" y="431" class="bs">只放服务端</text>
+
+  <rect x="250" y="348" width="180" height="100" rx="8" class="bottom"/>
+  <text x="340" y="376" class="b">建立长连接</text>
+  <text x="340" y="397" class="bs">lark.ws.Client</text>
+  <text x="340" y="414" class="bs">EventDispatcherHandler</text>
+  <text x="340" y="431" class="bs">常驻进程</text>
+
+  <rect x="460" y="348" width="180" height="100" rx="8" class="bottom"/>
+  <text x="550" y="376" class="b">接收事件</text>
+  <text x="550" y="397" class="bs">im.message.receive_v1</text>
+  <text x="550" y="414" class="bs">message_id 去重</text>
+  <text x="550" y="431" class="bs">忽略机器人自己</text>
+
+  <rect x="670" y="348" width="180" height="100" rx="8" class="bottom"/>
+  <text x="760" y="376" class="b">解析消息</text>
+  <text x="760" y="397" class="bs">chat_id / user_id</text>
+  <text x="760" y="414" class="bs">content.text</text>
+  <text x="760" y="431" class="bs">算 session_key</text>
+
+  <rect x="880" y="348" width="180" height="100" rx="8" class="agent"/>
+  <text x="970" y="376" class="b">Agent 处理</text>
+  <text x="970" y="397" class="bs">ReAct Loop</text>
+  <text x="970" y="414" class="bs">MCP + Workspace</text>
+  <text x="970" y="431" class="bs">Observation</text>
+
+  <rect x="1090" y="348" width="180" height="100" rx="8" class="bottom"/>
+  <text x="1180" y="376" class="b">回复 / 文档</text>
+  <text x="1180" y="397" class="bs">text / card</text>
+  <text x="1180" y="414" class="bs">docx 文档</text>
+  <text x="1180" y="431" class="bs">卡片更新</text>
+
+  <line x1="220" y1="398" x2="246" y2="398" class="arr" marker-end="url(#a)"/>
+  <line x1="430" y1="398" x2="456" y2="398" class="arr" marker-end="url(#a)"/>
+  <line x1="640" y1="398" x2="666" y2="398" class="arr" marker-end="url(#a)"/>
+  <line x1="850" y1="398" x2="876" y2="398" class="arr" marker-end="url(#a)"/>
+  <line x1="1060" y1="398" x2="1086" y2="398" class="arr" marker-end="url(#a)"/>
+
+  <!-- inter-lane -->
+  <polyline points="150,208 150,250 130,250 130,344" class="arr" marker-end="url(#a)"/>
+  <text x="182" y="238" class="e">App ID / Secret</text>
+
+  <polyline points="900,208 900,280 550,280 550,344" class="arr" marker-end="url(#a)"/>
+  <text x="725" y="272" class="e">WebSocket 推送</text>
+
+  <polyline points="650,208 650,300 1180,300 1180,344" class="arr" marker-end="url(#a)"/>
+  <text x="900" y="292" class="e">scope 授权</text>
+
+  <!-- verification -->
+  <line x1="40" y1="466" x2="1270" y2="466" class="verifyline"/>
+  <text x="40" y="484" class="lane" style="fill:#3A7D3A;">③ 验证点</text>
+  <text x="130" y="484" class="chk">✓ 机器人可见</text>
+  <text x="340" y="484" class="chk">✓ 连接建立</text>
+  <text x="550" y="484" class="chk">✓ 收到事件</text>
+  <text x="760" y="484" class="chk">✓ 解析成功</text>
+  <text x="970" y="484" class="chk">✓ Agent 回复</text>
+  <text x="1180" y="484" class="chk">✓ 卡片 / 文档</text>
+
+  <!-- notes -->
+  <text x="40" y="535" class="note">长连接适合本地 / 内网；公网服务可用 Webhook，但需要公网 URL、签名校验与超时处理。</text>
+  <text x="40" y="560" class="note">App Secret 只放服务端环境变量；不要写进仓库、不要打印日志。权限变更后通常要重新发布版本。</text>
+</svg>

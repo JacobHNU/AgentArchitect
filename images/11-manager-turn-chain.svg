@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1080" width="100%" role="img" aria-label="3.4.4 完整一轮调用链：会话装载、目录重建、ReAct 循环、落盘">
+  <rect width="1200" height="1080" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#555555"/>
+    </marker>
+    <marker id="ad" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#9673A6"/>
+    </marker>
+    <style>
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; text-anchor: middle; }
+      .t { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 18px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .tag { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; font-weight: 600; fill: #333333; }
+      .tag2 { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #666666; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .arr { fill: none; stroke: #555555; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .loop { fill: none; stroke: #9673A6; stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+      .box { fill: #F7F9FC; stroke: #6C8EBF; stroke-width: 1.5; }
+      .blue { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .green { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .yellow { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.4; }
+      .purple { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .loopbox { fill: #FAF7FC; stroke: #9673A6; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .lane { stroke: #CCCCCC; stroke-width: 1; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+
+  <text x="600" y="38" class="t">3.4.4 完整一轮的调用链</text>
+  <text x="600" y="64" class="sub">连接常驻 · 目录每轮重建 · 会话落盘 · 循环按轮收敛</text>
+
+  <!-- main flow -->
+  <rect x="100" y="105" width="460" height="50" rx="8" class="green"/>
+  <text x="330" y="135" class="b">飞书消息</text>
+
+  <line x1="330" y1="155" x2="330" y2="181" class="arr" marker-end="url(#a)"/>
+
+  <rect x="100" y="185" width="460" height="50" rx="8" class="purple"/>
+  <text x="330" y="215" class="b">_handle_locked</text>
+
+  <line x1="330" y1="235" x2="330" y2="261" class="arr" marker-end="url(#a)"/>
+
+  <rect x="100" y="265" width="460" height="60" rx="8" class="yellow"/>
+  <text x="330" y="290" class="b">workspace.load(key)</text>
+  <text x="330" y="309" class="bs">data.json / meta.json</text>
+
+  <line x1="330" y1="325" x2="330" y2="346" class="arr" marker-end="url(#a)"/>
+
+  <rect x="100" y="350" width="460" height="65" rx="8" class="blue"/>
+  <text x="330" y="375" class="b">build_manager(ref) + register_server(amap)</text>
+  <text x="330" y="395" class="bs">本地 workspace.* + 远程 amap.* 进同一个目录</text>
+
+  <line x1="330" y1="415" x2="330" y2="436" class="arr" marker-end="url(#a)"/>
+
+  <rect x="100" y="440" width="460" height="50" rx="8" class="blue"/>
+  <text x="330" y="470" class="b">palette + project_context</text>
+
+  <line x1="330" y1="490" x2="330" y2="511" class="arr" marker-end="url(#a)"/>
+
+  <!-- convergence loop -->
+  <rect x="80" y="515" width="500" height="345" rx="12" class="loopbox"/>
+  <text x="330" y="540" class="b" style="fill:#6B4C7A;">ConvergenceLoop（每轮重置步数 / 预算）</text>
+
+  <rect x="110" y="555" width="440" height="50" rx="7" class="blue"/>
+  <text x="330" y="585" class="b">模型提案 amap.maps_weather(city="杭州")</text>
+
+  <line x1="330" y1="605" x2="330" y2="621" class="arr" marker-end="url(#a)"/>
+
+  <rect x="110" y="625" width="440" height="50" rx="7" class="blue"/>
+  <text x="330" y="655" class="b">ManagerDispatcher → manager.call</text>
+
+  <line x1="330" y1="675" x2="330" y2="691" class="arr" marker-end="url(#a)"/>
+
+  <rect x="110" y="695" width="440" height="50" rx="7" class="green"/>
+  <text x="330" y="725" class="b">make_remote_func → client.call_tool</text>
+
+  <line x1="330" y1="745" x2="330" y2="761" class="arr" marker-end="url(#a)"/>
+
+  <rect x="110" y="765" width="440" height="50" rx="7" class="yellow"/>
+  <text x="330" y="795" class="b">Observation 回填</text>
+
+  <!-- loop back -->
+  <polyline points="550,790 565,790 565,580 554,580" class="loop" marker-end="url(#ad)"/>
+  <text x="500" y="690" class="note" style="text-anchor:middle;fill:#6B4C7A;">未 final：下一轮</text>
+
+  <!-- exit -->
+  <line x1="330" y1="860" x2="330" y2="886" class="arr" marker-end="url(#a)"/>
+  <text x="340" y="876" class="note">final</text>
+
+  <rect x="100" y="890" width="460" height="50" rx="8" class="yellow"/>
+  <text x="330" y="920" class="b">workspace.save(key)</text>
+
+  <line x1="330" y1="940" x2="330" y2="961" class="arr" marker-end="url(#a)"/>
+
+  <rect x="100" y="965" width="460" height="50" rx="8" class="green"/>
+  <text x="330" y="995" class="b">下一轮 / 回复用户</text>
+
+  <!-- state annotation divider -->
+  <line x1="610" y1="100" x2="610" y2="1000" class="lane"/>
+
+  <!-- state tags -->
+  <text x="630" y="292" class="tag">会话：磁盘落盘</text>
+  <text x="630" y="310" class="tag2">按 session key 隔离；读写 data / meta</text>
+  <line x1="590" y1="285" x2="606" y2="285" class="lane"/>
+
+  <text x="630" y="378" class="tag">目录：每轮重建</text>
+  <text x="630" y="396" class="tag2">ActionManager 新建；本地 + amap.* 重新登记</text>
+  <line x1="590" y1="382" x2="606" y2="382" class="lane"/>
+
+  <text x="630" y="545" class="tag">循环：每轮收敛</text>
+  <text x="630" y="563" class="tag2">步数 / 预算 / 重复检测按轮重置</text>
+  <line x1="600" y1="548" x2="606" y2="548" class="lane"/>
+
+  <text x="630" y="724" class="tag">连接：进程级常驻</text>
+  <text x="630" y="742" class="tag2">amap client keep_alive，跨轮复用</text>
+  <line x1="590" y1="718" x2="606" y2="718" class="lane"/>
+
+  <text x="630" y="915" class="tag">会话：磁盘落盘</text>
+  <text x="630" y="933" class="tag2">本轮修改写回 data / meta</text>
+  <line x1="590" y1="918" x2="606" y2="918" class="lane"/>
+
+  <!-- bottom notes -->
+  <text x="40" y="1035" class="tag2">关键：build_manager 每轮新建；amap client 进程级复用；workspace 按 key 读写；ConvergenceLoop 每轮重置步数与预算。</text>
+  <text x="40" y="1055" class="tag2">同一轮里模型提案可能多次循环；只有 final 才退出到 workspace.save。</text>
+</svg>

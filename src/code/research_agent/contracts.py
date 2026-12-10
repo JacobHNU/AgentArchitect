@@ -14,7 +14,8 @@ class ActionProposal(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     thought: str = Field(default="", max_length=THOUGHT_MAX_CHARS)
-    kind: Literal["action", "final"]
+    # 11 课新增 "clarify"：向用户澄清（问题文本放 answer）；06 的 action / final 语义不变
+    kind: Literal["action", "final", "clarify"]
     action: str | None = None
     arguments: dict[str, Any] | None = None
     answer: str | None = None
@@ -26,6 +27,8 @@ class ActionProposal(BaseModel):
                 raise ValueError("kind=action 需要 action 和 arguments")
         if self.kind == "final" and not self.answer:
             raise ValueError("kind=final 需要 answer")
+        if self.kind == "clarify" and not self.answer:
+            raise ValueError("kind=clarify 需要 answer（澄清问题）")
         return self
 
 

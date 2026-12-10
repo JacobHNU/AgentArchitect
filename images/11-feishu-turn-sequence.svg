@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1020" width="100%" role="img" aria-label="飞书消息完整一轮调用链：消息进入、会话装载、ReAct 执行、落盘回显">
+  <rect width="1500" height="1020" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#555555"/>
+    </marker>
+    <style>
+      .p { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .ps { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .m { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #444444; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .g { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #333333; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .n { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 18px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .life { stroke: #BBBBBB; stroke-width: 1.2; stroke-dasharray: 5 5; }
+      .arr { fill: none; stroke: #555555; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .dash { fill: none; stroke: #888888; stroke-width: 1.3; stroke-dasharray: 5 4; stroke-linecap: round; }
+      .group { stroke: #CCCCCC; stroke-width: 1; stroke-dasharray: 6 5; }
+      .user { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .platform { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .gateway { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .agent { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .workspace { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.4; }
+      .loop { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .manager { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .amap { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <text x="750" y="38" class="title">飞书消息：完整一轮调用链</text>
+  <text x="750" y="64" class="sub">① 消息进入 → ② 会话装载 → ③ ReAct 执行（工具循环）→ ④ 落盘与回显</text>
+
+  <!-- participants -->
+  <rect x="10" y="85" width="160" height="55" rx="8" class="user"/>
+  <text x="90" y="108" class="p">飞书用户</text>
+  <text x="90" y="127" class="ps">私聊 / 群聊</text>
+
+  <rect x="185" y="85" width="170" height="55" rx="8" class="platform"/>
+  <text x="270" y="108" class="p">飞书开放平台</text>
+  <text x="270" y="127" class="ps">WebSocket</text>
+
+  <rect x="365" y="85" width="170" height="55" rx="8" class="gateway"/>
+  <text x="450" y="108" class="p">Gateway</text>
+  <text x="450" y="127" class="ps">lark-oapi</text>
+
+  <rect x="565" y="85" width="170" height="55" rx="8" class="agent"/>
+  <text x="650" y="108" class="p">ImAgent</text>
+  <text x="650" y="127" class="ps">handle_message</text>
+
+  <rect x="755" y="85" width="170" height="55" rx="8" class="workspace"/>
+  <text x="840" y="108" class="p">Workspace</text>
+  <text x="840" y="127" class="ps">data / meta</text>
+
+  <rect x="935" y="85" width="170" height="55" rx="8" class="loop"/>
+  <text x="1020" y="108" class="p">ReAct Loop</text>
+  <text x="1020" y="127" class="ps">Model</text>
+
+  <rect x="1115" y="85" width="170" height="55" rx="8" class="manager"/>
+  <text x="1200" y="108" class="p">ActionManager</text>
+  <text x="1200" y="127" class="ps">本地 + amap.*</text>
+
+  <rect x="1290" y="85" width="160" height="55" rx="8" class="amap"/>
+  <text x="1370" y="108" class="p">高德 MCP</text>
+  <text x="1370" y="127" class="ps">stdio</text>
+
+  <!-- lifelines -->
+  <line x1="90" y1="140" x2="90" y2="960" class="life"/>
+  <line x1="270" y1="140" x2="270" y2="960" class="life"/>
+  <line x1="450" y1="140" x2="450" y2="960" class="life"/>
+  <line x1="650" y1="140" x2="650" y2="960" class="life"/>
+  <line x1="840" y1="140" x2="840" y2="960" class="life"/>
+  <line x1="1020" y1="140" x2="1020" y2="960" class="life"/>
+  <line x1="1200" y1="140" x2="1200" y2="960" class="life"/>
+  <line x1="1370" y1="140" x2="1370" y2="960" class="life"/>
+
+  <!-- group 1 -->
+  <text x="20" y="172" class="g">① 消息进入</text>
+  <line x1="20" y1="182" x2="1480" y2="182" class="group"/>
+
+  <line x1="90" y1="207" x2="266" y2="207" class="arr" marker-end="url(#a)"/>
+  <text x="178" y="199" class="m">发送消息</text>
+
+  <line x1="270" y1="237" x2="446" y2="237" class="arr" marker-end="url(#a)"/>
+  <text x="358" y="229" class="m">WebSocket 事件 im.message.receive_v1</text>
+
+  <line x1="450" y1="267" x2="646" y2="267" class="arr" marker-end="url(#a)"/>
+  <text x="548" y="259" class="m">handle_message(tenant, chat, user, text)</text>
+
+  <!-- group 2 -->
+  <text x="20" y="300" class="g">② 会话装载</text>
+  <line x1="20" y1="310" x2="1480" y2="310" class="group"/>
+
+  <path d="M650,333 H720 V355 H654" class="arr" marker-end="url(#a)"/>
+  <text x="730" y="340" class="n">session_key + _lock_for(key)</text>
+
+  <line x1="650" y1="365" x2="836" y2="365" class="arr" marker-end="url(#a)"/>
+  <text x="743" y="357" class="m">load(key)</text>
+
+  <line x1="840" y1="395" x2="654" y2="395" class="arr" marker-end="url(#a)"/>
+  <text x="747" y="387" class="m">data / meta / issues</text>
+
+  <path d="M650,423 H720 V445 H654" class="arr" marker-end="url(#a)"/>
+  <text x="730" y="430" class="n">meta.turn += 1; build_manager(ref)</text>
+
+  <line x1="650" y1="455" x2="1196" y2="455" class="arr" marker-end="url(#a)"/>
+  <text x="923" y="447" class="m">register_server(amap) → amap.*</text>
+
+  <path d="M650,483 H720 V505 H654" class="arr" marker-end="url(#a)"/>
+  <text x="730" y="490" class="n">palette + project_context</text>
+
+  <!-- group 3 -->
+  <text x="20" y="535" class="g">③ ReAct 执行（每步循环）</text>
+  <line x1="20" y1="545" x2="1480" y2="545" class="group"/>
+
+  <line x1="650" y1="568" x2="1016" y2="568" class="arr" marker-end="url(#a)"/>
+  <text x="833" y="560" class="m">ConvergenceLoop.run(goal, model)</text>
+
+  <line x1="1020" y1="596" x2="1196" y2="596" class="arr" marker-end="url(#a)"/>
+  <text x="1108" y="588" class="m">manager.call(action, args)</text>
+
+  <line x1="1200" y1="624" x2="844" y2="624" class="arr" marker-end="url(#a)"/>
+  <text x="1022" y="616" class="m">workspace.read / write</text>
+
+  <line x1="1200" y1="650" x2="1366" y2="650" class="arr" marker-end="url(#a)"/>
+  <text x="1283" y="642" class="m">call_tool</text>
+
+  <line x1="1370" y1="676" x2="1204" y2="676" class="arr" marker-end="url(#a)"/>
+  <text x="1287" y="668" class="m">content / isError</text>
+
+  <line x1="840" y1="702" x2="1196" y2="702" class="arr" marker-end="url(#a)"/>
+  <text x="1018" y="694" class="m">Observation</text>
+
+  <line x1="1200" y1="728" x2="1024" y2="728" class="arr" marker-end="url(#a)"/>
+  <text x="1112" y="720" class="m">Observation 回填</text>
+
+  <path d="M1020,752 H1090 V774 H1024" class="arr" marker-end="url(#a)"/>
+  <text x="1100" y="759" class="n">下一轮 / final</text>
+
+  <!-- group 4 -->
+  <text x="20" y="805" class="g">④ 落盘与回显</text>
+  <line x1="20" y1="815" x2="1480" y2="815" class="group"/>
+
+  <line x1="1020" y1="838" x2="654" y2="838" class="arr" marker-end="url(#a)"/>
+  <text x="837" y="830" class="m">TurnLoopResult</text>
+
+  <line x1="650" y1="866" x2="836" y2="866" class="arr" marker-end="url(#a)"/>
+  <text x="743" y="858" class="m">save(key, data, meta) + audit</text>
+
+  <line x1="650" y1="896" x2="454" y2="896" class="arr" marker-end="url(#a)"/>
+  <text x="552" y="888" class="m">_respond(card / text / doc)</text>
+
+  <line x1="450" y1="924" x2="274" y2="924" class="arr" marker-end="url(#a)"/>
+  <text x="362" y="916" class="m">发送 / 更新卡片</text>
+
+  <line x1="270" y1="952" x2="94" y2="952" class="arr" marker-end="url(#a)"/>
+  <text x="182" y="944" class="m">最终方案 / 进度卡</text>
+
+  <!-- notes -->
+  <text x="20" y="982" class="n">进度事件：EventStream → ProgressReporter → Gateway 可在循环中多次更新卡片；最终 _respond 发完整结果。</text>
+  <text x="20" y="1002" class="n">ActionManager 按来源分流：workspace.* 走本地，amap.* 走 MCP；两条路径都收敛为 Observation。</text>
+</svg>

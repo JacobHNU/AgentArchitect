@@ -16,8 +16,9 @@
 | [08 MCP 协议（上）：Server、Client 与 Host](notebooks/08MCP协议（上）——Server、Client与Host.ipynb) | MCP 协议 | 从本地 action 到外部能力；Host / Client / Server 职责；fastmcp 最简 Server / Client（`initialize / tools/list / tools/call`）；Tools / Resources / Prompts 三类原语；传输、鉴权透传与协议语言分离 |
 | [09 MCP 协议（下）：将 MCP 融入智能体行动力 & MCP 生态探讨](notebooks/09MCP协议（下）——将MCP融入智能体行动力与MCP生态探讨.ipynb) | Host 侧整合 | `MCPToolAdapter` 把 tool 对齐成 07 的 `ActionSpec` 并注册进 `ActionManager`（唯一的目录；命名空间、冲突、刷新、失效）；`bridge` 把 `call_tool` 收敛为 `Observation`，错误分四层；palette 权限过滤与远程写工具审批；HTTP 部署、鉴权透传（Bearer + scope + executed_as 审计）与进度/取消/清单通知；MCP 生态与安全检查清单 |
 | [10 代码及指令运行能力与受控的执行环境（沙盒）](notebooks/10代码及指令运行能力与受控的执行环境沙盒.ipynb) | 代码执行与沙盒 | 模型生成代码的通用入口；名单过滤只决定放行；Docker 边界（文件/网络/进程/资源/时长）；AST 白名单五规则；runner 结果协议；五要件证据验收 |
+| [11 实战：接入 IM 的团建规划 Agent](notebooks/11实战：接入IM的团建规划Agent.ipynb) | 企业级实战 | 飞书长连接 + 卡片流式（真实联调 4 轮）；高德 MCP 工具池（12 工具，`amap_check` 五步实测）；收敛 ReAct（澄清上限/重复拒绝/预算）；`data.json` / `meta.json` 会话隔离与跨轮修订；证据收割、audit/trace 可观测性与指标统计 |
 
-配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期、08 MCP 架构 / Client 时序 / Client 流程 / 四层错误、09 Host 整合总览 / 远程调用 / 命名空间与刷新、10 三类能力与通用入口 / 候选指令生命周期（SVG + drawio 源文件）。
+配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期、08 MCP 架构 / Client 时序 / Client 流程 / 四层错误、09 Host 整合总览 / 远程调用 / 命名空间与刷新、10 三类能力与通用入口 / 候选指令生命周期、11 IM Agent 架构 / 高德挂载时序 / Manager 每轮链 / 飞书一轮时序 / 接入流程 / ReAct 决策 / 沙盒接缝（SVG）。
 
 ## 目录结构
 
@@ -32,7 +33,8 @@
 │   ├── 07管理Agent的行动能力.ipynb
 │   ├── 08MCP协议（上）——Server、Client与Host.ipynb
 │   ├── 09MCP协议（下）——将MCP融入智能体行动力与MCP生态探讨.ipynb
-│   └── 10代码及指令运行能力与受控的执行环境沙盒.ipynb
+│   ├── 10代码及指令运行能力与受控的执行环境沙盒.ipynb
+│   └── 11实战：接入IM的团建规划Agent.ipynb
 ├── src/         契约配置代码
 │   ├── contract_config.py        # YAML 业务契约加载器：加载、编译 output spec、与 pydantic 守卫做漂移检查
 │   ├── config/job_posting.yaml   # 招聘信息抽取契约（角色、缺失值策略、规则、输出结构）
@@ -46,6 +48,7 @@
 │       ├── mcp_intelligence/         # 08 MCP 最小联调：fastmcp Server / Client / Observation 映射
 │       ├── mcp_agent/                 # 09 Host 侧整合：适配器、同步进 ActionManager、调用桥、两个 Server、HTTP 部署与鉴权、混合 ReAct 回路
 │       ├── sandbox/                   # 10 代码沙盒：过滤器、AST 检查、Docker 执行、证据验收
+│       ├── feishu_agent/             # 11 实战：飞书长连接、收敛 ReAct、高德 MCP、卡片流式、会话存储与审计
 │       └── requirements.txt
 └── images/      图表资源（SVG / PNG / drawio 源文件）
 ```
@@ -110,4 +113,14 @@ python -m src.code.mcp_agent.http_demo
 
 ```bash
 python -m pytest src/code/sandbox/tests
+```
+
+11 实战：接入 IM 的团建规划 Agent（离线演示零凭据；接真实飞书需 `.env` 四件套 + 高德 key，逐步检查器见 `feishu_check` / `amap_check`）：
+
+```bash
+python -m src.code.feishu_agent.demo          # 离线三轮演示
+python -m src.code.feishu_agent.feishu_check  # 飞书凭据实测（tenant_access_token）
+python -m src.code.feishu_agent.amap_check    # 高德 MCP 接入实测（五步）
+python -m src.code.feishu_agent.metrics       # 评测指标：成功率/步数/耗时/工具失败
+python -m pytest src/code/feishu_agent/tests  # 40 个离线测试（单独运行）
 ```

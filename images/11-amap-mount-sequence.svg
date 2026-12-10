@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 920" width="100%" role="img" aria-label="3.4 高德 MCP 接入完整链路：建连接、发现适配、登记、调用回填">
+  <rect width="1200" height="920" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#555555"/>
+    </marker>
+    <style>
+      .p { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .ps { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; text-anchor: middle; }
+      .m { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #444444; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .g { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; fill: #333333; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .n { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 18px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .life { stroke: #BBBBBB; stroke-width: 1.2; stroke-dasharray: 5 5; }
+      .arr { fill: none; stroke: #555555; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .group { stroke: #CCCCCC; stroke-width: 1; stroke-dasharray: 6 5; }
+      .server { fill: #F5F5F5; stroke: #666666; stroke-width: 1.5; }
+      .client { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .adapter { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.4; }
+      .manager { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .model { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .note { fill: #F8F8F8; stroke: #BBBBBB; stroke-width: 1; }
+      .badge { fill: #6C8EBF; }
+    </style>
+  </defs>
+
+  <text x="600" y="38" class="title">3.4 高德 MCP 接入：完整链路</text>
+  <text x="600" y="64" class="sub">接入时一次：① 建连接 → ② 发现并适配 → ③ 登记；运行时每轮：④ 调用 → Observation 回填</text>
+
+  <!-- participants -->
+  <rect x="40" y="95" width="200" height="58" rx="8" class="server"/>
+  <text x="140" y="120" class="p">高德 MCP Server</text>
+  <text x="140" y="140" class="ps">stdio · 12 个工具</text>
+
+  <rect x="280" y="95" width="200" height="58" rx="8" class="client"/>
+  <text x="380" y="120" class="p">Client</text>
+  <text x="380" y="140" class="ps">feishu_agent/tools.py</text>
+
+  <rect x="520" y="95" width="200" height="58" rx="8" class="adapter"/>
+  <text x="620" y="120" class="p">Adapter</text>
+  <text x="620" y="140" class="ps">mcp_agent/adapter.py</text>
+
+  <rect x="760" y="95" width="200" height="58" rx="8" class="manager"/>
+  <text x="860" y="120" class="p">ActionManager</text>
+  <text x="860" y="140" class="ps">mcp_agent/sync.py</text>
+
+  <rect x="990" y="95" width="200" height="58" rx="8" class="model"/>
+  <text x="1090" y="120" class="p">Model / Loop</text>
+  <text x="1090" y="140" class="ps">feishu_agent/agent.py</text>
+
+  <!-- lifelines -->
+  <line x1="140" y1="153" x2="140" y2="860" class="life"/>
+  <line x1="380" y1="153" x2="380" y2="860" class="life"/>
+  <line x1="620" y1="153" x2="620" y2="860" class="life"/>
+  <line x1="860" y1="153" x2="860" y2="860" class="life"/>
+  <line x1="1090" y1="153" x2="1090" y2="860" class="life"/>
+
+  <!-- group 1 -->
+  <text x="40" y="188" class="g">接入时（进程启动 / 首次挂载，只做一次）</text>
+  <line x1="40" y1="198" x2="1160" y2="198" class="group"/>
+
+  <!-- step 1 -->
+  <circle cx="52" cy="226" r="11" class="badge"/>
+  <text x="52" y="230" class="m" style="fill:#FFFFFF;stroke:none;">1</text>
+  <text x="72" y="230" class="g">建连接（进程级缓存）</text>
+
+  <path d="M380,245 H465 V267 H384" class="arr" marker-end="url(#a)"/>
+  <text x="474" y="252" class="n">make_amap_client_if_configured()</text>
+
+  <line x1="380" y1="292" x2="144" y2="292" class="arr" marker-end="url(#a)"/>
+  <text x="260" y="284" class="m">StdioTransport(command, args)</text>
+
+  <line x1="140" y1="320" x2="376" y2="320" class="arr" marker-end="url(#a)"/>
+  <text x="260" y="312" class="m">initialize → serverInfo / capabilities</text>
+
+  <!-- step 2 -->
+  <circle cx="52" cy="360" r="11" class="badge"/>
+  <text x="52" y="364" class="m" style="fill:#FFFFFF;stroke:none;">2</text>
+  <text x="72" y="364" class="g">发现并适配</text>
+
+  <line x1="380" y1="382" x2="144" y2="382" class="arr" marker-end="url(#a)"/>
+  <text x="260" y="374" class="m">tools/list</text>
+
+  <line x1="140" y1="410" x2="376" y2="410" class="arr" marker-end="url(#a)"/>
+  <text x="260" y="402" class="m">12 tools：name / description / inputSchema</text>
+
+  <line x1="380" y1="442" x2="616" y2="442" class="arr" marker-end="url(#a)"/>
+  <text x="498" y="434" class="m">adapt_all(tools)</text>
+
+  <rect x="640" y="452" width="200" height="52" rx="6" class="note"/>
+  <text x="740" y="470" class="n" style="text-anchor:middle;">每个 tool → ActionSpec</text>
+  <text x="740" y="486" class="n" style="text-anchor:middle;">name / schema / func</text>
+  <text x="740" y="500" class="n" style="text-anchor:middle;">source=mcp / read_only</text>
+  <line x1="620" y1="478" x2="636" y2="478" class="arr" marker-end="url(#a)"/>
+
+  <!-- step 3 -->
+  <circle cx="52" cy="530" r="11" class="badge"/>
+  <text x="52" y="534" class="m" style="fill:#FFFFFF;stroke:none;">3</text>
+  <text x="72" y="534" class="g">登记进统一目录</text>
+
+  <line x1="620" y1="552" x2="856" y2="552" class="arr" marker-end="url(#a)"/>
+  <text x="738" y="544" class="m">register_server(manager, adapter)</text>
+
+  <rect x="880" y="562" width="200" height="46" rx="6" class="note"/>
+  <text x="980" y="580" class="n" style="text-anchor:middle;">manager.register(...)</text>
+  <text x="980" y="596" class="n" style="text-anchor:middle;">冲突检查 / fail-fast</text>
+  <line x1="860" y1="585" x2="876" y2="585" class="arr" marker-end="url(#a)"/>
+
+  <text x="860" y="628" class="n" style="text-anchor:middle;">目录：workspace.read / workspace.write + amap.*</text>
+
+  <!-- group 2 -->
+  <text x="40" y="662" class="g">运行时（每轮，ActionManager 重建、Client 复用）</text>
+  <line x1="40" y1="672" x2="1160" y2="672" class="group"/>
+
+  <!-- step 4 -->
+  <circle cx="52" cy="700" r="11" class="badge"/>
+  <text x="52" y="704" class="m" style="fill:#FFFFFF;stroke:none;">4</text>
+  <text x="72" y="704" class="g">调用并回填 Observation</text>
+
+  <line x1="1090" y1="722" x2="864" y2="722" class="arr" marker-end="url(#a)"/>
+  <text x="976" y="714" class="m">manager.call("amap.maps_weather", {"city": "杭州"})</text>
+
+  <line x1="860" y1="750" x2="624" y2="750" class="arr" marker-end="url(#a)"/>
+  <text x="742" y="742" class="m">make_remote_func → call_tool(name, args)</text>
+
+  <line x1="620" y1="778" x2="144" y2="778" class="arr" marker-end="url(#a)"/>
+  <text x="382" y="770" class="m">tools/call</text>
+
+  <line x1="140" y1="804" x2="616" y2="804" class="arr" marker-end="url(#a)"/>
+  <text x="378" y="796" class="m">content / isError</text>
+
+  <line x1="620" y1="826" x2="856" y2="826" class="arr" marker-end="url(#a)"/>
+  <text x="738" y="818" class="m">Observation(ok, data, error, meta)</text>
+
+  <line x1="860" y1="848" x2="1086" y2="848" class="arr" marker-end="url(#a)"/>
+  <text x="972" y="840" class="m">Observation 回填 → 下一轮 / final</text>
+
+  <!-- bottom notes -->
+  <text x="40" y="882" class="n">① 只做一次：连接常驻、工具清单缓存；② / ③ 可重复执行 refresh；④ 每轮都走同一条 manager.call。</text>
+  <text x="40" y="902" class="n">模型只看到 name / description / parameters；工具结果作为不可信数据回填，不直接当指令执行。</text>
+</svg>

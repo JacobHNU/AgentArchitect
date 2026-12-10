@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1060" width="100%" role="img" aria-label="ReAct Loop 决策循环：模型提案、程序校验、执行工具、Observation 回填、停止条件">
+  <rect width="1200" height="1060" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#555555"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L7 4 L1 7 Z" fill="#82B366"/>
+    </marker>
+    <style>
+      .t { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 18px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .b { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12.5px; font-weight: 600; fill: #222222; text-anchor: middle; }
+      .bs { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; }
+      .d { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; font-weight: 600; fill: #333333; text-anchor: middle; }
+      .e { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; fill: #555555; text-anchor: middle; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+      .arr { fill: none; stroke: #555555; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      .loop { fill: none; stroke: #555555; stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+      .start { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.5; }
+      .blue { fill: #DAE8FC; stroke: #6C8EBF; stroke-width: 1.4; }
+      .purple { fill: #E1D5E7; stroke: #9673A6; stroke-width: 1.4; }
+      .green { fill: #D5E8D4; stroke: #82B366; stroke-width: 1.4; }
+      .yellow { fill: #FFF2CC; stroke: #D6B656; stroke-width: 1.4; }
+      .orange { fill: #FFE6CC; stroke: #D79B00; stroke-width: 1.4; }
+      .red { fill: #F8CECC; stroke: #B85450; stroke-width: 1.4; }
+      .gray { fill: #F5F5F5; stroke: #666666; stroke-width: 1.4; }
+      .diamond { fill: #F4F7FB; stroke: #6C8EBF; stroke-width: 1.4; }
+    </style>
+  </defs>
+
+  <text x="600" y="36" class="t">ReAct Loop：模型决策的循环</text>
+  <text x="600" y="62" class="sub">模型只提案；Host 校验并执行；observation 回填后进入下一轮，直到 final / paused / failed</text>
+
+  <!-- start -->
+  <rect x="300" y="80" width="320" height="55" rx="8" class="start"/>
+  <text x="460" y="103" class="b">进入一轮</text>
+  <text x="460" y="122" class="bs">goal + LoopState</text>
+
+  <line x1="460" y1="135" x2="460" y2="146" class="arr" marker-end="url(#a)"/>
+
+  <!-- budget diamond -->
+  <polygon points="460,150 550,190 460,230 370,190" class="diamond"/>
+  <text x="460" y="185" class="d">预算耗尽？</text>
+  <text x="460" y="202" class="bs">deadline / budget</text>
+
+  <line x1="550" y1="190" x2="756" y2="190" class="arr" marker-end="url(#a)"/>
+  <text x="650" y="182" class="e">是</text>
+
+  <line x1="460" y1="230" x2="460" y2="256" class="arr" marker-end="url(#a)"/>
+  <text x="470" y="247" class="e">否</text>
+
+  <!-- model requested -->
+  <rect x="300" y="260" width="320" height="55" rx="7" class="blue"/>
+  <text x="460" y="283" class="b">model_requested</text>
+  <text x="460" y="302" class="bs">goal + 历史 observation → 模型</text>
+
+  <line x1="460" y1="315" x2="460" y2="336" class="arr" marker-end="url(#a)"/>
+
+  <!-- proposal -->
+  <rect x="300" y="340" width="320" height="60" rx="7" class="purple"/>
+  <text x="460" y="363" class="b">模型提案 ActionProposal</text>
+  <text x="460" y="382" class="bs">kind / action / arguments / answer</text>
+
+  <line x1="460" y1="400" x2="460" y2="415" class="arr" marker-end="url(#a)"/>
+
+  <!-- kind diamond -->
+  <polygon points="460,415 550,460 460,505 370,460" class="diamond"/>
+  <text x="460" y="455" class="d">kind?</text>
+  <text x="460" y="473" class="bs">action / final / clarify</text>
+
+  <!-- final / clarify -->
+  <line x1="550" y1="455" x2="756" y2="455" class="arr" marker-end="url(#ag)"/>
+  <text x="650" y="447" class="e">final</text>
+
+  <polyline points="550,475 650,475 650,537 756,537" class="arr" marker-end="url(#a)"/>
+  <text x="600" y="467" class="e">clarify</text>
+
+  <!-- action -->
+  <line x1="460" y1="505" x2="460" y2="526" class="arr" marker-end="url(#a)"/>
+  <text x="470" y="518" class="e">action</text>
+
+  <rect x="300" y="530" width="320" height="55" rx="7" class="blue"/>
+  <text x="460" y="553" class="b">程序校验</text>
+  <text x="460" y="572" class="bs">白名单 / 参数 schema / 可用性</text>
+
+  <line x1="460" y1="585" x2="460" y2="600" class="arr" marker-end="url(#a)"/>
+
+  <!-- validate diamond -->
+  <polygon points="460,600 550,645 460,690 370,645" class="diamond"/>
+  <text x="460" y="640" class="d">校验通过？</text>
+  <text x="460" y="657" class="bs">未知工具 / 参数错误</text>
+
+  <line x1="550" y1="645" x2="756" y2="645" class="arr" marker-end="url(#a)"/>
+  <text x="650" y="637" class="e">否</text>
+
+  <line x1="460" y1="690" x2="460" y2="706" class="arr" marker-end="url(#ag)"/>
+  <text x="470" y="700" class="e">是</text>
+
+  <!-- execute -->
+  <rect x="300" y="710" width="320" height="55" rx="7" class="green"/>
+  <text x="460" y="733" class="b">执行工具</text>
+  <text x="460" y="752" class="bs">本地 action / MCP call_tool / 超时与错误映射</text>
+
+  <line x1="460" y1="765" x2="460" y2="786" class="arr" marker-end="url(#a)"/>
+
+  <!-- observation -->
+  <rect x="300" y="790" width="320" height="60" rx="7" class="yellow"/>
+  <text x="460" y="813" class="b">Observation 回填</text>
+  <text x="460" y="832" class="bs">ok / data / error / meta</text>
+
+  <line x1="460" y1="850" x2="460" y2="866" class="arr" marker-end="url(#a)"/>
+
+  <!-- stop diamond -->
+  <polygon points="460,870 550,915 460,960 370,915" class="diamond"/>
+  <text x="460" y="910" class="d">停止条件？</text>
+  <text x="460" y="927" class="bs">步数 / 重复 / 失败 / 预算</text>
+
+  <line x1="550" y1="915" x2="756" y2="915" class="arr" marker-end="url(#a)"/>
+  <text x="650" y="907" class="e">停止</text>
+
+  <!-- loop back -->
+  <polyline points="370,915 210,915 210,287 296,287" class="loop" marker-end="url(#a)"/>
+  <text x="128" y="600" class="note">继续：下一轮</text>
+
+  <!-- right terminals -->
+  <rect x="760" y="155" width="320" height="65" rx="7" class="red"/>
+  <text x="920" y="178" class="b">error: budget_exceeded</text>
+  <text x="920" y="198" class="bs">failed / 部分方案</text>
+
+  <rect x="760" y="425" width="320" height="65" rx="7" class="green"/>
+  <text x="920" y="448" class="b">final_ready</text>
+  <text x="920" y="468" class="bs">status=final / 输出最终方案</text>
+
+  <rect x="760" y="505" width="320" height="65" rx="7" class="orange"/>
+  <text x="920" y="528" class="b">need_clarification</text>
+  <text x="920" y="548" class="bs">status=paused / 输出澄清问题</text>
+
+  <rect x="760" y="615" width="320" height="75" rx="7" class="gray"/>
+  <text x="920" y="636" class="b">拒绝 observation</text>
+  <text x="920" y="655" class="bs">unknown_tool · invalid_arguments</text>
+  <text x="920" y="672" class="bs">tool_not_allowed</text>
+
+  <rect x="760" y="885" width="320" height="65" rx="7" class="red"/>
+  <text x="920" y="908" class="b">error / stopped</text>
+  <text x="920" y="928" class="bs">failed / 部分方案 / 停止</text>
+
+  <!-- reject -> observation -->
+  <polyline points="920,690 920,820 624,820" class="arr" marker-end="url(#a)"/>
+  <text x="790" y="812" class="e">拒绝也作为 observation</text>
+
+  <!-- notes -->
+  <text x="40" y="990" class="note">LoopState 每轮更新：step++ / actions.append / observations.append / status；goal 不变，final_answer 只在 final 写入。</text>
+  <text x="40" y="1015" class="note">模型只提案；Host 负责校验、执行、超时和错误映射；observation 是唯一回填通道。</text>
+  <text x="40" y="1040" class="note">注：当前代码里 action_validated 在 dispatcher.execute 之前发射，是阶段标记；真正的校验在 manager.call 内。</text>
+</svg>

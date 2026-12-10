@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 860" width="100%" role="img" aria-label="ReAct Loop 与文件沙盒的四个接缝：横向 装载、循环内读写、收割、落盘">
+  <rect width="1800" height="860" fill="#FFFFFF"/>
+  <defs>
+    <marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#6C8EBF"/>
+    </marker>
+    <marker id="mP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#9673A6"/>
+    </marker>
+    <marker id="mO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#C99A2E"/>
+    </marker>
+    <marker id="mG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#82B366"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .bt { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #222222; }
+      .tx { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11.5px; fill: #333333; }
+      .sm { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #666666; }
+      .num { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .lbl { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; font-weight: 700; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; }
+      .ab { fill: none; stroke: #6C8EBF; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ap { fill: none; stroke: #9673A6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ao { fill: none; stroke: #C99A2E; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .ag { fill: none; stroke: #82B366; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <text x="900" y="36" class="title">ReAct Loop 与文件沙盒：四个接缝</text>
+  <text x="900" y="62" class="sub">① 装载（循环前读盘）→ ② 循环内读写（只改内存）→ ③ 收割 → ④ 落盘（循环后写盘）</text>
+
+  <!-- ① 装载 -->
+  <rect x="40" y="120" width="280" height="500" rx="10" fill="#EAF2FF" stroke="#6C8EBF" stroke-width="1.5"/>
+  <circle cx="72" cy="152" r="16" fill="#6C8EBF"/>
+  <text x="72" y="157" class="num">1</text>
+  <text x="100" y="157" class="bt">装载</text>
+  <text x="60" y="184" class="sm">进入循环之前</text>
+
+  <text x="60" y="224" class="tx">TaskWorkspace.load(key)</text>
+  <text x="60" y="248" class="tx">→ data / meta / issues</text>
+  <text x="60" y="284" class="tx">meta.turn += 1</text>
+  <text x="60" y="320" class="tx">project_context(data, text)</text>
+  <text x="60" y="344" class="tx">→ context（循环输入）</text>
+
+  <rect x="60" y="392" width="240" height="56" rx="8" fill="#FFFFFF" stroke="#9FB8D8"/>
+  <text x="76" y="415" class="bt">跨轮记忆入口</text>
+  <text x="76" y="436" class="sm">上一轮的事实 / 证据 / 方案</text>
+
+  <text x="60" y="492" class="sm">损坏：降级为空会话 + issue</text>
+
+  <!-- ② 循环 -->
+  <rect x="380" y="120" width="620" height="500" rx="12" fill="#F5EFFA" stroke="#9673A6" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <circle cx="412" cy="152" r="16" fill="#9673A6"/>
+  <text x="412" y="157" class="num">2</text>
+  <text x="440" y="157" class="bt">循环内：workspace.* 只是普通 action</text>
+  <text x="984" y="157" class="sm" text-anchor="end">ConvergenceLoop.run</text>
+
+  <rect x="790" y="170" width="180" height="24" rx="12" fill="#EDE2F5" stroke="#9673A6"/>
+  <text x="880" y="186" class="sm" text-anchor="middle">只改内存 · 不落盘</text>
+
+  <rect x="410" y="196" width="560" height="86" rx="8" fill="#FFFFFF" stroke="#9673A6"/>
+  <text x="690" y="222" class="bt" text-anchor="middle">SessionModel</text>
+  <text x="690" y="246" class="sm" text-anchor="middle">propose(state)</text>
+  <text x="690" y="266" class="sm" text-anchor="middle">context / history / palette</text>
+
+  <line x1="690" y1="282" x2="690" y2="306" class="ap" marker-end="url(#mP)"/>
+  <text x="702" y="300" class="lbl" fill="#9673A6">action</text>
+
+  <rect x="410" y="310" width="560" height="76" rx="8" fill="#DAE8FC" stroke="#6C8EBF"/>
+  <text x="690" y="336" class="bt" text-anchor="middle">ActionManager</text>
+  <text x="690" y="360" class="sm" text-anchor="middle">manager.call(name, args)　本地 + 远程同一入口</text>
+
+  <line x1="640" y1="386" x2="540" y2="406" class="ap" marker-end="url(#mP)"/>
+  <line x1="740" y1="386" x2="840" y2="406" class="ap" marker-end="url(#mP)"/>
+
+  <rect x="410" y="410" width="260" height="100" rx="8" fill="#FFF2CC" stroke="#D6B656"/>
+  <text x="540" y="434" class="bt" text-anchor="middle">workspace.read / .write</text>
+  <text x="540" y="458" class="sm" text-anchor="middle">本地 action</text>
+  <text x="540" y="480" class="sm" text-anchor="middle">改 SessionRef.data（内存）</text>
+
+  <rect x="700" y="410" width="270" height="100" rx="8" fill="#F5F5F5" stroke="#666666"/>
+  <text x="835" y="434" class="bt" text-anchor="middle">amap.* 远程工具</text>
+  <text x="835" y="458" class="sm" text-anchor="middle">MCP call_tool</text>
+  <text x="835" y="480" class="sm" text-anchor="middle">→ Observation</text>
+
+  <path d="M670,460 H985 V240 H974" class="ap" marker-end="url(#mP)"/>
+  <path d="M970,460 H985" class="ap"/>
+  <text x="690" y="540" class="sm" text-anchor="middle">Observation 回填 → state.observations；step += 1</text>
+  <text x="690" y="572" class="sm" text-anchor="middle">history 8 步 / result 400 字符 · 重复签名与工具次数由循环拦</text>
+
+  <!-- ③ 收割 -->
+  <rect x="1060" y="120" width="280" height="500" rx="10" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+  <circle cx="1092" cy="152" r="16" fill="#C99A2E"/>
+  <text x="1092" y="157" class="num">3</text>
+  <text x="1120" y="157" class="bt">收割</text>
+  <text x="1080" y="184" class="sm">TurnLoopResult 之后</text>
+
+  <text x="1080" y="224" class="tx">_apply_outcome</text>
+  <text x="1080" y="248" class="tx">→ pending / plan</text>
+  <text x="1080" y="284" class="tx">_harvest_evidence</text>
+  <text x="1080" y="308" class="tx">→ 补记 amap 证据</text>
+  <text x="1080" y="344" class="tx">final / clarify / failed</text>
+  <text x="1080" y="368" class="tx">→ 三种出口都执行</text>
+
+  <rect x="1080" y="416" width="240" height="56" rx="8" fill="#FFFFFF" stroke="#E0C77A"/>
+  <text x="1096" y="439" class="bt">在循环出口</text>
+  <text x="1096" y="460" class="sm">不在循环里，晚于 TurnLoopResult</text>
+
+  <!-- ④ 落盘 -->
+  <rect x="1400" y="120" width="320" height="500" rx="10" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+  <circle cx="1432" cy="152" r="16" fill="#82B366"/>
+  <text x="1432" y="157" class="num">4</text>
+  <text x="1460" y="157" class="bt">落盘</text>
+  <text x="1420" y="184" class="sm">回显前后</text>
+
+  <text x="1420" y="224" class="tx">_respond(...)</text>
+  <text x="1420" y="248" class="tx">→ 卡片 / 文档</text>
+  <text x="1420" y="284" class="tx">TaskWorkspace.save</text>
+  <text x="1420" y="308" class="tx">→ os.replace 原子替换</text>
+
+  <rect x="1420" y="356" width="280" height="56" rx="8" fill="#FFFFFF" stroke="#A6C79B"/>
+  <text x="1436" y="379" class="bt">先回显，再落盘</text>
+  <text x="1436" y="400" class="sm">文档 URL 先写 meta，再一次写全</text>
+
+  <!-- 接缝箭头 -->
+  <line x1="320" y1="370" x2="374" y2="370" class="ab" marker-end="url(#mB)"/>
+  <text x="347" y="358" class="lbl" fill="#6C8EBF" text-anchor="middle">context</text>
+
+  <line x1="1000" y1="370" x2="1054" y2="370" class="ap" marker-end="url(#mP)"/>
+  <text x="1027" y="358" class="lbl" fill="#9673A6" text-anchor="middle">result</text>
+
+  <line x1="1340" y1="370" x2="1394" y2="370" class="ao" marker-end="url(#mO)"/>
+  <text x="1367" y="358" class="lbl" fill="#C99A2E" text-anchor="middle">data / meta</text>
+
+  <!-- 磁盘 -->
+  <rect x="40" y="690" width="1680" height="86" rx="10" fill="#FAFAFA" stroke="#CCCCCC" stroke-dasharray="6 4"/>
+  <text x="60" y="720" class="bt">磁盘：会话目录</text>
+  <text x="60" y="744" class="sm">data.json · meta.json（每会话一个目录）</text>
+  <text x="1700" y="720" class="sm" text-anchor="end">读 / 写都走 TaskWorkspace</text>
+  <text x="1700" y="744" class="sm" text-anchor="end">循环内不碰磁盘</text>
+
+  <line x1="190" y1="690" x2="190" y2="628" class="ab" marker-end="url(#mB)"/>
+  <text x="202" y="660" class="lbl" fill="#6C8EBF">读</text>
+
+  <line x1="1540" y1="620" x2="1540" y2="686" class="ag" marker-end="url(#mG)"/>
+  <text x="1552" y="660" class="lbl" fill="#82B366">写</text>
+
+  <!-- 注释 -->
+  <text x="40" y="820" class="sm">横向看：① 读盘 → ② 改内存 → ③ 收割 → ④ 写盘；只有首尾两步接触磁盘。</text>
+  <text x="40" y="844" class="sm">收敛按轮计算：max_steps 数的是本轮步数；跨轮记忆由 ① 的 project_context 提供，循环本身无跨轮状态。</text>
+</svg>
