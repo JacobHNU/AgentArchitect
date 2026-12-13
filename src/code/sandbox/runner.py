@@ -27,7 +27,11 @@ def safe(value, depth=0):
     if isinstance(value, float):
         if value != value:
             return "nan"
-        return "inf" if value > 0 else "-inf" if value < 0 else value
+        if value == float("inf"):
+            return "inf"
+        if value == float("-inf"):
+            return "-inf"
+        return value                            # 有限浮点数原样保留（实测教训：三元链会把任何非零浮点判成 ±inf）
     if depth >= MAX_DEPTH:
         return {"__truncated__": "depth"}
     if isinstance(value, str):
