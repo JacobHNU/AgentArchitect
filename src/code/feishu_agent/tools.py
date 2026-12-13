@@ -18,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,9 @@ from src.code.research_agent.contracts import Observation
 
 from .contracts import SessionData, WorkspaceUpdate
 from .fakes import amap_fake_client
+
+# 沙盒就绪状态缓存：引擎/镜像检查只做一次（挂起时每次 8s 超时不可接受）
+_SANDBOX_STATE: dict[str, bool | None] = {"ready": None}
 
 
 @dataclass
@@ -105,6 +109,109 @@ def build_manager(ref: SessionRef) -> ActionManager:
             action_id="workspace.write", ok=True,
             data={"saved": True, "requirements": data.requirements.model_dump()},
             meta={"tool": "workspace.write"},
+        )
+
+    mount_sandbox(manager)
+    return manager
+
+
+def mount_sandbox(manager: ActionManager) -> None:
+    """把第 10 课的代码沙盒挂成第三个能力：sandbox.run_python。
+
+    安全边界（notebook 7.3.3）：
+    - 工具只接收**代码文本**——会话目录绝不挂进容器，模型生成的代码
+      读不到 data.json / meta.json；
+    - host 侧走第 10 课完整链条：清洗 → AST 白名单 → 二次编译 → Docker
+      边界执行（--network none / 只读根 / cap-drop ALL / 内存与进程上限 /
+      host 超时）→ 五要件验收；
+    - 检查拒绝 / 执行失败的原因都作为 Observation 回填，模型可改写；
+    - 收敛层把它当外部工具：每轮最多执行 2 次（max_tool_attempts）。
+    """
+    @manager.register(
+        name="sandbox.run_python",
+        description=(
+            "在受控 Docker 沙盒里运行一段 Python 代码（会话数据对代码不可见）。"
+            "适用：需要精确计算时——预算分摊、日期推算、数据变换。"
+            "规则：只用基本语法（不用 import、不联网、不读写文件）；"
+            "最后一行用一个表达式返回结果（如 (a, b)）。"
+            "被拒绝时按原因改写代码再试；每轮最多执行 2 次。"
+        ),
+    )
+    def sandbox_run_python(code: str, description: str = "") -> Observation:
+        from src.code.sandbox import (  # 惰性导入：第 10 课模块零第三方依赖
+            accept,
+            check_and_compile,
+            clean_source,
+            docker_info,
+            fingerprint,
+            run_in_sandbox,
+        )
+
+        # 就绪检查（缓存）：引擎未起 / 镜像缺失时给模型可执行的指引
+        if _SANDBOX_STATE["ready"] is None:
+            rc, _, err = docker_info(timeout=6)
+            has_image = rc == 0 and subprocess.run(
+                ["docker", "images", "-q", "agent-sandbox:3.12"],
+                capture_output=True, text=True, timeout=10,
+            ).stdout.strip() != ""
+            _SANDBOX_STATE["ready"] = bool(rc == 0 and has_image)
+            _SANDBOX_STATE["hint"] = (
+                "" if _SANDBOX_STATE["ready"]
+                else ("Docker 引擎未就绪，请启动 Docker Desktop"
+                      if rc != 0 else
+                      "镜像 agent-sandbox:3.12 缺失，构建方法见 src/code/sandbox/README.md")
+            )
+        if not _SANDBOX_STATE["ready"]:
+            return Observation(
+                action_id="sandbox.run_python", ok=False,
+                error=f"sandbox_unavailable: {_SANDBOX_STATE.get('hint', '')}",
+                meta={"layer": "availability", "tool": "sandbox.run_python"},
+            )
+
+        # ① 预处理（模型可能给裸代码或围栏代码，都能过）
+        src, c_err = clean_source(code)
+        if c_err:
+            return Observation(
+                action_id="sandbox.run_python", ok=False,
+                error=f"clean_failed: {c_err}", meta={"layer": "validation"},
+            )
+        fp = fingerprint(src)
+
+        # ② AST 白名单 + 二次编译：拒绝时原因（规则 id + 行号 + 片段）回填改写
+        _, report = check_and_compile(src)
+        if report.verdict != "allow":
+            if report.error:
+                reason = f"check_rejected: {report.error}"
+            elif report.hits:
+                h = report.hits[0]
+                reason = (f"check_rejected: {h.rule_id} 第{h.lineno}行 {h.message}"
+                          f"（片段: {h.segment}）——请改用白名单内的写法")
+            else:
+                reason = "check_rejected"
+            return Observation(
+                action_id="sandbox.run_python", ok=False, error=reason,
+                meta={"layer": "validation", "fingerprint": fp,
+                      "rule_id": report.hits[0].rule_id if report.hits else None},
+            )
+
+        # ③ Docker 边界执行 + ④ 五要件验收
+        evidence = run_in_sandbox(src, timeout_s=15)
+        passed, why = accept(evidence)
+        payload = {
+            "result": evidence.get("result"),
+            "stdout_tail": (evidence.get("stdout_tail") or "")[:300],
+            "reason": why,
+            "fingerprint": fp,
+        }
+        return Observation(
+            action_id="sandbox.run_python",
+            ok=bool(passed),
+            data=payload if passed else None,
+            error=None if passed else why,
+            meta={"tool": "sandbox.run_python", "fingerprint": fp,
+                  "exit_code": evidence.get("exit_code"),
+                  "oom_killed": evidence.get("oom_killed"),
+                  "timed_out": evidence.get("timed_out")},
         )
 
     return manager

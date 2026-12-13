@@ -34,6 +34,8 @@ INSTRUCT = """你每一轮只能做一个决定，kind 三选一：
 1. 信息不足：kind="clarify"，answer 写一个具体的问题（一次只问一个，绝不重复问【问过的问题】里已有的）；
 2. 还需要外部信息：kind="action"，action 必须是 palette 里的 name，arguments 符合其 parameters；
    工具返回的事实用 workspace.write 写进会话（evidence_add / requirements）；
+   需要精确计算（预算分摊、日期推算、数据变换）时用 sandbox.run_python：
+   代码里不能访问会话数据，结果同样用 workspace.write 存成证据；
 3. 证据足够：kind="final"，answer 用中文输出可执行的团建方案
    （按天分时段、含交通建议、天气提示、预算估算），引用的数字必须来自工具证据。
 
