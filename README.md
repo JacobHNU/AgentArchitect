@@ -17,8 +17,9 @@
 | [09 MCP 协议（下）：将 MCP 融入智能体行动力 & MCP 生态探讨](notebooks/09MCP协议（下）——将MCP融入智能体行动力与MCP生态探讨.ipynb) | Host 侧整合 | `MCPToolAdapter` 把 tool 对齐成 07 的 `ActionSpec` 并注册进 `ActionManager`（唯一的目录；命名空间、冲突、刷新、失效）；`bridge` 把 `call_tool` 收敛为 `Observation`，错误分四层；palette 权限过滤与远程写工具审批；HTTP 部署、鉴权透传（Bearer + scope + executed_as 审计）与进度/取消/清单通知；MCP 生态与安全检查清单 |
 | [10 代码及指令运行能力与受控的执行环境（沙盒）](notebooks/10代码及指令运行能力与受控的执行环境沙盒.ipynb) | 代码执行与沙盒 | 模型生成代码的通用入口；名单过滤只决定放行；Docker 边界（文件/网络/进程/资源/时长）；AST 白名单五规则；runner 结果协议；五要件证据验收 |
 | [11 实战：接入 IM 的团建规划 Agent](notebooks/11实战：接入IM的团建规划Agent.ipynb) | 企业级实战 | 飞书长连接 + 卡片流式（真实联调 4 轮）；高德 MCP 工具池（12 工具，`amap_check` 五步实测）；收敛 ReAct（澄清上限/重复拒绝/预算）；`data.json` / `meta.json` 会话隔离与跨轮修订；证据收割、audit/trace 可观测性与指标统计 |
+| [12 模型驱动的决策模式及复杂回路设计（上）](notebooks/12模型驱动的决策模式及复杂回路设计（上）——从一次生成到任务计划.ipynb) | 决策回路 | 一次生成 vs 一拆多（同尺对比 2083→3160 字）；行动拆解与计划驱动循环（上游摘要、失败隔离）；程序组装与局部重跑（只重跑 T3）；Routing 意图识别（四模式、置信度兜底、侧重注入九步链路，真跑 technical 0.95） |
 
-配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期、08 MCP 架构 / Client 时序 / Client 流程 / 四层错误、09 Host 整合总览 / 远程调用 / 命名空间与刷新、10 三类能力与通用入口 / 候选指令生命周期、11 IM Agent 架构 / 高德挂载时序 / Manager 每轮链 / 飞书一轮时序 / 接入流程 / ReAct 决策 / 沙盒接缝（SVG）。
+配套图表在 [`images/`](images/)：四层责任流程图、招聘案例两种流程对比、LangGraph 分轮 / TriggerFlow 事件推进、05 简报 DAG 与产品架构、07 行动回路 / 动态装载 / 生命周期、08 MCP 架构 / Client 时序 / Client 流程 / 四层错误、09 Host 整合总览 / 远程调用 / 命名空间与刷新、10 三类能力与通用入口 / 候选指令生命周期、11 IM Agent 架构 / 高德挂载时序 / Manager 每轮链 / 飞书一轮时序 / 接入流程 / ReAct 决策 / 沙盒接缝、12 一拆多九步链路（SVG）。
 
 ## 目录结构
 
@@ -34,7 +35,8 @@
 │   ├── 08MCP协议（上）——Server、Client与Host.ipynb
 │   ├── 09MCP协议（下）——将MCP融入智能体行动力与MCP生态探讨.ipynb
 │   ├── 10代码及指令运行能力与受控的执行环境沙盒.ipynb
-│   └── 11实战：接入IM的团建规划Agent.ipynb
+│   ├── 11实战：接入IM的团建规划Agent.ipynb
+│   └── 12模型驱动的决策模式及复杂回路设计（上）——从一次生成到任务计划.ipynb
 ├── src/         契约配置代码
 │   ├── contract_config.py        # YAML 业务契约加载器：加载、编译 output spec、与 pydantic 守卫做漂移检查
 │   ├── config/job_posting.yaml   # 招聘信息抽取契约（角色、缺失值策略、规则、输出结构）
@@ -49,6 +51,7 @@
 │       ├── mcp_agent/                 # 09 Host 侧整合：适配器、同步进 ActionManager、调用桥、两个 Server、HTTP 部署与鉴权、混合 ReAct 回路
 │       ├── sandbox/                   # 10 代码沙盒：过滤器、AST 检查、Docker 执行、证据验收
 │       ├── feishu_agent/             # 11 实战：飞书长连接、收敛 ReAct、高德 MCP、卡片流式、会话存储与审计
+│       ├── product_agent/            # 12 决策回路：契约、拆解表、计划驱动循环、程序组装、Routing 意图识别
 │       └── requirements.txt
 └── images/      图表资源（SVG / PNG / drawio 源文件）
 ```
@@ -123,4 +126,12 @@ python -m src.code.feishu_agent.feishu_check  # 飞书凭据实测（tenant_acce
 python -m src.code.feishu_agent.amap_check    # 高德 MCP 接入实测（五步）
 python -m src.code.feishu_agent.metrics       # 评测指标：成功率/步数/耗时/工具失败
 python -m pytest src/code/feishu_agent/tests  # 40 个离线测试（单独运行）
+```
+
+12 模型驱动的决策模式及复杂回路设计（上）：需求 → 意图识别 → 拆解循环 → 组装成文档（真实模型需 `.env` 模型接入，离线测试零凭据）：
+
+```bash
+python -m src.code.product_agent.demo         # 意图识别 + 九步拆解生成（`--ask` 换用户输入）
+python -m src.code.product_agent.demo --mode once    # 第 1 章基线：一次请求生成
+python -m pytest src/code/product_agent/tests # 34 个离线测试（单独运行）
 ```

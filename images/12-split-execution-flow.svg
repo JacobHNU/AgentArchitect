@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="100%" role="img" aria-label="从需求到产品设计文档的九步执行链路：计划、拆解与生成、组装与交付">
+  <rect width="1500" height="1000" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#777777"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .bt { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #222222; }
+      .tx { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #333333; }
+      .sm { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #666666; }
+      .num { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .phase { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #555555; }
+      .arr { fill: none; stroke: #777777; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .conn { stroke: #BBBBBB; stroke-width: 1.2; }
+      .sep { stroke: #CCCCCC; stroke-width: 1; stroke-dasharray: 6 5; }
+    </style>
+  </defs>
+
+  <text x="750" y="36" class="title">从需求到产品设计文档：九步执行链路</text>
+  <text x="750" y="62" class="sub">① 输入与计划（1–4）→ ② 拆解与生成（5–7）→ ③ 组装与交付（8–9）</text>
+
+  <!-- 分段 -->
+  <text x="40" y="112" class="phase">① 输入与计划</text>
+  <line x1="30" y1="440" x2="1470" y2="440" class="sep"/>
+  <text x="40" y="462" class="phase">② 拆解与生成</text>
+  <line x1="30" y1="735" x2="1470" y2="735" class="sep"/>
+  <text x="40" y="752" class="phase">③ 组装与交付</text>
+
+  <!-- 主脊柱箭头 -->
+  <line x1="150" y1="167" x2="150" y2="211" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="245" x2="150" y2="289" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="323" x2="150" y2="367" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="401" x2="150" y2="487" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="521" x2="150" y2="577" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="611" x2="150" y2="667" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="701" x2="150" y2="777" class="arr" marker-end="url(#a)"/>
+  <line x1="150" y1="811" x2="150" y2="867" class="arr" marker-end="url(#a)"/>
+
+  <!-- 节点 -->
+  <circle cx="150" cy="151" r="16" fill="#6C8EBF"/><text x="150" y="156" class="num">1</text>
+  <circle cx="150" cy="229" r="16" fill="#6C8EBF"/><text x="150" y="234" class="num">2</text>
+  <circle cx="150" cy="307" r="16" fill="#6C8EBF"/><text x="150" y="312" class="num">3</text>
+  <circle cx="150" cy="385" r="16" fill="#6C8EBF"/><text x="150" y="390" class="num">4</text>
+  <circle cx="150" cy="505" r="16" fill="#9673A6"/><text x="150" y="510" class="num">5</text>
+  <circle cx="150" cy="595" r="16" fill="#9673A6"/><text x="150" y="600" class="num">6</text>
+  <circle cx="150" cy="685" r="16" fill="#9673A6"/><text x="150" y="690" class="num">7</text>
+  <circle cx="150" cy="795" r="16" fill="#82B366"/><text x="150" y="800" class="num">8</text>
+  <circle cx="150" cy="885" r="16" fill="#82B366"/><text x="150" y="890" class="num">9</text>
+
+  <!-- 节点到卡片 -->
+  <line x1="166" y1="151" x2="206" y2="151" class="conn"/>
+  <line x1="166" y1="229" x2="206" y2="229" class="conn"/>
+  <line x1="166" y1="307" x2="206" y2="307" class="conn"/>
+  <line x1="166" y1="385" x2="206" y2="385" class="conn"/>
+  <line x1="166" y1="505" x2="206" y2="505" class="conn"/>
+  <line x1="166" y1="595" x2="206" y2="595" class="conn"/>
+  <line x1="166" y1="685" x2="206" y2="685" class="conn"/>
+  <line x1="166" y1="795" x2="206" y2="795" class="conn"/>
+  <line x1="166" y1="885" x2="206" y2="885" class="conn"/>
+
+  <!-- 1 -->
+  <rect x="210" y="120" width="620" height="62" rx="8" fill="#FFFFFF" stroke="#9FB8D8" stroke-width="1.4"/>
+  <text x="230" y="146" class="bt">1　需求、场景描述</text>
+  <text x="230" y="168" class="sm">用户目标、业务背景、现有流程</text>
+
+  <!-- 2 -->
+  <rect x="210" y="198" width="620" height="62" rx="8" fill="#FFFFFF" stroke="#9FB8D8" stroke-width="1.4"/>
+  <text x="230" y="224" class="bt">2　模型请求</text>
+  <text x="230" y="246" class="sm">把完整需求一次性交给模型</text>
+
+  <!-- 3 -->
+  <rect x="210" y="276" width="620" height="62" rx="8" fill="#FFFFFF" stroke="#9FB8D8" stroke-width="1.4"/>
+  <text x="230" y="302" class="bt">3　产品计划</text>
+  <text x="230" y="324" class="sm">真实业务里，它不能是松散、结构自由的文档</text>
+
+  <!-- 4 -->
+  <rect x="210" y="348" width="620" height="74" rx="8" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.4"/>
+  <text x="230" y="374" class="bt">4　有结构的产品计划</text>
+  <text x="230" y="396" class="sm">用 schema 约束结构；但一次单向输出，详细度不够</text>
+
+  <!-- 5 -->
+  <rect x="210" y="470" width="620" height="70" rx="8" fill="#F5EFFA" stroke="#9673A6" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text x="230" y="498" class="bt">5　先定行动拆解</text>
+  <text x="230" y="520" class="sm">决定拆成哪几个局部任务，以及先后顺序</text>
+  <rect x="690" y="478" width="120" height="22" rx="11" fill="#9673A6"/>
+  <text x="750" y="493" class="sm" fill="#FFFFFF" text-anchor="middle">关键决策</text>
+
+  <!-- 6 -->
+  <rect x="210" y="560" width="620" height="70" rx="8" fill="#FFFFFF" stroke="#B9A4C9" stroke-width="1.4"/>
+  <text x="230" y="588" class="bt">6　拆解的具体行动项</text>
+  <text x="230" y="610" class="sm">每个行动项有独立目标、输入、输出与验收</text>
+
+  <!-- 7 -->
+  <rect x="210" y="650" width="620" height="70" rx="8" fill="#FFFFFF" stroke="#B9A4C9" stroke-width="1.4"/>
+  <text x="230" y="678" class="bt">7　根据行动项循环生成</text>
+  <text x="230" y="700" class="sm">逐项请求、独立重试，结果按 key 保存</text>
+
+  <!-- 8 -->
+  <rect x="210" y="760" width="620" height="70" rx="8" fill="#FFFFFF" stroke="#A6C79B" stroke-width="1.4"/>
+  <text x="230" y="788" class="bt">8　组装</text>
+  <text x="230" y="810" class="sm">各部分的概要 + 具体内容，按结构拼装</text>
+
+  <!-- 9 -->
+  <rect x="210" y="850" width="620" height="70" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+  <text x="230" y="878" class="bt">9　给用户最终结果</text>
+  <text x="230" y="900" class="sm">一份完整的产品设计文档（8 个部分）</text>
+
+  <!-- 注释：4 -->
+  <rect x="870" y="330" width="590" height="110" rx="8" fill="#FFFDF5" stroke="#E0C77A" stroke-width="1.2"/>
+  <text x="890" y="356" class="bt">结构完整 ≠ 内容深入</text>
+  <text x="890" y="380" class="tx">schema 能约束格式，但一次单向输出没有足够的展开空间；</text>
+  <text x="890" y="402" class="tx">越往后写，前面越难回头补。</text>
+
+  <!-- 注释：5 -->
+  <rect x="870" y="452" width="590" height="128" rx="8" fill="#FAF6FD" stroke="#B9A4C9" stroke-width="1.2"/>
+  <text x="890" y="478" class="bt">关键决策：为什么必须拆</text>
+  <text x="890" y="502" class="tx">① 单次请求的输出预算不够，8 个部分要分；</text>
+  <text x="890" y="524" class="tx">② ReAct Loop 解决“下一步做什么”，不解决“整体怎么拆”；</text>
+  <text x="890" y="546" class="tx">③ 拆开后才能分别校验、重试、组合。</text>
+
+  <!-- 注释：6 -->
+  <rect x="870" y="588" width="590" height="112" rx="8" fill="#FAF6FD" stroke="#B9A4C9" stroke-width="1.2"/>
+  <text x="890" y="614" class="bt">拆开后的收益与约束</text>
+  <text x="890" y="638" class="tx">收益：每个行动项有更多输出空间；</text>
+  <text x="890" y="660" class="tx">约束：上下文长度、输入长短、输出长短都要单独控制。</text>
+
+  <!-- 注释：8 -->
+  <rect x="870" y="748" width="590" height="84" rx="8" fill="#F7FBF5" stroke="#A6C79B" stroke-width="1.2"/>
+  <text x="890" y="774" class="bt">程序组装</text>
+  <text x="890" y="798" class="tx">各行动项的概要 + 具体内容，按固定结构拼装；</text>
+  <text x="890" y="820" class="tx">不再让模型重写一遍。</text>
+
+  <!-- 注释：9 -->
+  <rect x="870" y="838" width="590" height="70" rx="8" fill="#F7FBF5" stroke="#82B366" stroke-width="1.2"/>
+  <text x="890" y="862" class="bt">交付物</text>
+  <text x="890" y="884" class="tx">产品设计文档：背景、用户、价值、场景、功能、交互、实现、风险。</text>
+
+  <!-- 注释 -->
+  <text x="40" y="960" class="sm">九步可以压成三段：输入与计划（1–4）→ 拆解与生成（5–7）→ 组装与交付（8–9）。</text>
+  <text x="40" y="984" class="sm">第 5 步是分水岭：从“一次生成”进入“先规划、再执行”，也是本章要展开的重点。</text>
+</svg>
