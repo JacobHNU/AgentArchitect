@@ -54,14 +54,28 @@ OUTPUT_DIR = Path("outputs/plan_loop_agent")
 MAX_ASK_ROUNDS = 2
 
 
-def auto_answers(questions: list[AskUserItem]) -> dict[str, str]:
-    """§2.8.4 的做法：取每题的推荐答案（无推荐则跳过，按假设收口）。"""
-    answers: dict[str, str] = {}
-    for q in questions:
-        rec = q.recommended_answer()
-        if rec:
-            answers[q.question] = rec
-    return answers
+class _AutoAnswers:
+    """§2.8.4 的做法：取每题的推荐答案（无推荐则跳过，按假设收口）。
+
+    B1（§6.2）：程序自动采用默认建议 → 来源标记 ``assumed_auto``，
+    不得进入已确认条款（Session 依 ``answer_sources`` 判定）。
+    """
+
+    def __init__(self) -> None:
+        self.answer_sources: dict[str, str] = {}
+
+    def __call__(self, questions: list[AskUserItem]) -> dict[str, str]:
+        answers: dict[str, str] = {}
+        self.answer_sources = {}
+        for q in questions:
+            rec = q.recommended_answer()
+            if rec:
+                answers[q.question] = rec
+                self.answer_sources[q.question] = "assumed_auto"
+        return answers
+
+
+auto_answers = _AutoAnswers()
 
 
 def cli_answers(questions: list[AskUserItem]) -> dict[str, str]:

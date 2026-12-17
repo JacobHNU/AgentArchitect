@@ -42,6 +42,7 @@ from .contracts import (
     PlanRoundOutput,
     PlanStage,
     Requirement,
+    RequirementMeasure,
     RequirementOp,
     Suggestion,
     StageOp,
@@ -75,9 +76,11 @@ PLAN_SPEC: dict[str, tuple[Any, str, bool]] = {
                                 "(confirmed|assumed|open)/severity(required|optional)"
                                 "/measure{operator,value,unit,numerator,denominator,"
                                 "observation_point,evidence_source}/source_refs/field/field_value；"
-                                "id 由程序分配，模型不填", False),
+                                "id 由程序分配——add 可带期望 R 编号（无冲突则采纳，供同轮"
+                                "ask_user 的 requirement_id 交叉引用），冲突时程序重排", False),
     "stage_ops": ([dict], "阶段提议：action(add|update)/id/purpose/requirement_ids"
-                          "/depends_on/expected_artifacts/exit_criteria；id 由程序分配", False),
+                          "/depends_on/expected_artifacts/exit_criteria；"
+                          "add 可带期望 S 编号（无冲突则采纳）", False),
 }
 
 ASK_USER_SPEC_NOTE = (
@@ -182,6 +185,147 @@ def plan_round_budget(frame: InfoFrame, template: DocumentTemplate | None = None
         template.integration_checks or any(section.depends_on for section in template.sections)
     ))
     return 2 + important_gaps + int(linked_sections)
+
+
+SESSION_ROUND_CAP = 8   # B1（§5.5）：自适应预算重估的全会话上限
+
+
+def next_requirement_id(requirements) -> str:
+    max_seen = 0
+    for r in requirements:
+        m = re.fullmatch(r"R(\d+)", r.id)
+        if m:
+            max_seen = max(max_seen, int(m.group(1)))
+    return f"R{max_seen + 1}"
+
+
+def next_stage_id(stages) -> str:
+    max_seen = 0
+    for s in stages:
+        m = re.fullmatch(r"S(\d+)", s.id)
+        if m:
+            max_seen = max(max_seen, int(m.group(1)))
+    return f"S{max_seen + 1}"
+
+
+def apply_requirement_ops(requirements, ops, *, user_confirmed: bool):
+    """B1（§5.2）：程序检查目标与字段，应用有效项，保留被拒项的具体原因。
+
+    add 一律由程序分配 R 编号；status 判定：source_refs 含 user_text/material:
+    → confirmed（原文明确条款可直接确认），否则 assumed（模型推导默认假设）。
+    confirm 动作必须 user_confirmed=True 才提升。
+    """
+    applied: list[str] = []
+    rejections: list[str] = []
+    by_id = {r.id: r for r in requirements}
+    used_ids = set(by_id)
+    for op in ops:
+        try:
+            if op.action == "add":
+                status = "confirmed" if any(
+                    ref.startswith(("user_text", "material:")) for ref in op.source_refs
+                ) else "assumed"
+                # B1：add 可带期望 R 编号（同轮 ask 卡/阶段可交叉引用）；冲突或非法时程序重排
+                proposed = op.id.strip()
+                if re.fullmatch(r"R\d+", proposed) and proposed not in used_ids:
+                    rid = proposed
+                else:
+                    rid = next_requirement_id(requirements)
+                used_ids.add(rid)
+                requirement = Requirement(
+                    id=rid, text=op.text.strip(),
+                    kind=op.kind or "constraint", status=status,
+                    severity=op.severity or "required",
+                    source_refs=list(op.source_refs),
+                    measure=op.measure.model_copy(deep=True) if op.measure else None,
+                )
+                requirements.append(requirement)
+                applied.append(f"需求 {requirement.id} 已登记（{status}）")
+                continue
+            requirement = by_id.get(op.id)
+            if requirement is None:
+                rejections.append(f"{op.action} 引用未知需求 {op.id}")
+                continue
+            if op.action == "confirm":
+                if not user_confirmed:
+                    rejections.append(f"需求 {op.id} 确认被拒：需用户明确确认后才能提升")
+                    continue
+                requirement.status = "confirmed"
+                applied.append(f"需求 {op.id} 已确认")
+            elif op.action == "assume":
+                requirement.status = "assumed"
+                applied.append(f"需求 {op.id} 已按假设收口")
+            elif op.field:
+                if op.field.startswith("measure."):
+                    if requirement.measure is None:
+                        requirement.measure = RequirementMeasure()
+                    setattr(requirement.measure, op.field.removeprefix("measure."),
+                            op.field_value)
+                elif op.field == "text":
+                    requirement.text = op.field_value or requirement.text
+                else:
+                    rejections.append(f"需求 {op.id} 未知字段 {op.field}")
+                    continue
+                applied.append(f"需求 {op.id}.{op.field} 已回填")
+            else:
+                if op.text:
+                    requirement.text = op.text
+                if op.kind is not None:
+                    requirement.kind = op.kind
+                if op.severity is not None:
+                    requirement.severity = op.severity
+                if op.measure is not None:
+                    requirement.measure = op.measure.model_copy(deep=True)
+                if op.source_refs:
+                    requirement.source_refs = list(dict.fromkeys(
+                        [*requirement.source_refs, *op.source_refs]))
+                applied.append(f"需求 {op.id} 已更新")
+        except (ValueError, AttributeError) as exc:
+            rejections.append(f"需求提议未应用（{op.action} {op.id}）：{exc}")
+    return applied, rejections
+
+
+def apply_stage_ops(stages, ops):
+    """B1（§5.2）：阶段提议应用——add 程序分配 S 编号，update 校验引用。"""
+    applied: list[str] = []
+    rejections: list[str] = []
+    by_id = {s.id: s for s in stages}
+    used_ids = set(by_id)
+    for op in ops:
+        if op.action == "add":
+            # B1：add 可带期望 S 编号；冲突或非法时程序重排
+            proposed = op.id.strip()
+            if re.fullmatch(r"S\d+", proposed) and proposed not in used_ids:
+                sid = proposed
+            else:
+                sid = next_stage_id(stages)
+            used_ids.add(sid)
+            stage = PlanStage(
+                id=sid, purpose=op.purpose.strip(),
+                requirement_ids=list(op.requirement_ids),
+                depends_on=list(op.depends_on),
+                expected_artifacts=list(op.expected_artifacts),
+                exit_criteria=list(op.exit_criteria),
+            )
+            stages.append(stage)
+            applied.append(f"阶段 {stage.id} 已登记")
+            continue
+        stage = by_id.get(op.id)
+        if stage is None:
+            rejections.append(f"{op.action} 引用未知阶段 {op.id}")
+            continue
+        if op.purpose:
+            stage.purpose = op.purpose
+        if op.requirement_ids:
+            stage.requirement_ids = list(op.requirement_ids)
+        if op.depends_on:
+            stage.depends_on = list(op.depends_on)
+        if op.expected_artifacts:
+            stage.expected_artifacts = list(op.expected_artifacts)
+        if op.exit_criteria:
+            stage.exit_criteria = list(op.exit_criteria)
+        applied.append(f"阶段 {op.id} 已更新")
+    return applied, rejections
 
 
 def readiness_issues(*, draft: PlanDraft, requirements=(), stages=(),
@@ -495,6 +639,33 @@ class PlanModeSession:
                 context.plan_state = "plan_pending"
         return context
 
+    def _backfill_requirement(self, q: AskUserItem, answer: str, kind: str) -> None:
+        """B1（§5.3）：答复按字段回填需求条款；用户来源提升 assumed/open → confirmed。"""
+        requirement = next((r for r in self.requirements if r.id == q.requirement_id), None)
+        if requirement is None:
+            return
+        field = q.field or ""
+        if field == "text":
+            requirement.text = answer
+        elif field.startswith("measure."):
+            attr = field.removeprefix("measure.")
+            if requirement.measure is None:
+                requirement.measure = RequirementMeasure()
+            if attr == "value":
+                try:
+                    requirement.measure.value = float(re.sub(r"[^\d.\-]", "", answer))
+                except ValueError:
+                    pass
+            else:
+                setattr(requirement.measure, attr, answer)
+        elif field:
+            requirement.text = f"{requirement.text}（{field}：{answer}）"
+        if kind == "user" and requirement.status in ("assumed", "open"):
+            requirement.status = "confirmed"
+        self.pending_gaps = [g for g in self.pending_gaps
+                             if not (g.requirement_id == requirement.id
+                                     and (not g.field or g.field == field))]
+
     @property
     def plan_state(self) -> str:
         """B1（§5 表格）：三态出口——派生口径与 pipeline 的 context.ready 完全一致。"""
@@ -590,6 +761,14 @@ class PlanModeSession:
             self.rounds.append(fallback)
             return fallback
         self.rounds.append(output)
+        # B1（§5.5）：自适应预算每轮重估——只对已登记结构化条款的会话生效（opt-in）
+        if self.adaptive_budget and self.requirements:
+            needed = 2 + sum(1 for g in rank_gaps(self.frame)
+                             if g.score >= 2 or g.must_ask) \
+                + (1 if self.pending_gaps or self.answers_pending else 0) \
+                + (1 if self.corrections else 0)
+            self.max_rounds = min(SESSION_ROUND_CAP,
+                                  max(self.max_rounds, len(self.rounds) + needed))
 
         ops = list(output.edit_plan_draft_ops)
         if len(ops) > 8:  # 单轮上限：超出部分不静默丢弃
@@ -605,6 +784,24 @@ class PlanModeSession:
         if len(ops) != len(output.edit_plan_draft_ops):
             self.corrections.append("请补写上轮未应用的操作，单轮最多应用 8 条")
         applied = len(ops) - len(rejected)
+        # B1（§5.2）：需求/阶段提议应用——程序校验引用，被拒项带具体原因进 corrections
+        provider_sources = getattr(answers_provider, "answer_sources", None) or {}
+        user_confirmed = any(s.kind == "user" for s in self.answer_sources) \
+            or bool(self.clarified)
+        req_applied, req_rejected = apply_requirement_ops(
+            self.requirements, list(output.requirement_ops),
+            user_confirmed=user_confirmed)
+        stage_applied, stage_rejected = apply_stage_ops(self.stages, list(output.stage_ops))
+        touched_ids = {op.id for op in output.requirement_ops
+                       if op.action != "add" and f"需求 {op.id}" in "".join(req_applied)}
+        if touched_ids:
+            self.pending_gaps = [g for g in self.pending_gaps
+                                 if g.requirement_id not in touched_ids]
+        if req_rejected or stage_rejected:
+            self.corrections = list(dict.fromkeys(
+                [*self.corrections, *req_rejected, *stage_rejected]))
+        if applied + len(req_applied) + len(stage_applied) > 0:
+            self.revision += 1
         self._tell(f"✓ 第 {round_no} 轮：条目变更 {applied} 条"
                    f"{'（' + str(len(rejected)) + ' 条被拒绝）' if rejected else ''}，"
                    f"计划草稿现有 {len(self.draft.entries)} 条")
@@ -643,6 +840,7 @@ class PlanModeSession:
         if output.ask_user:
             self._tell(f"? 向你提出 {len(output.ask_user)} 个问题（一次只答一件事，回车跳过按假设）")
             answers = answers_provider(output.ask_user)
+            provider_sources = getattr(answers_provider, "answer_sources", None) or {}
             for q in output.ask_user:
                 answer = answers.get(q.question)
                 if answer:
@@ -650,7 +848,32 @@ class PlanModeSession:
                     self.clarified[q.question] = answer
                     self.frame.record_answer(q.question, answer)
                     self.unanswered_critical.discard(q.question)
+                    # B1（§6.2）：来源登记（--auto 填充=assumed_auto，其余非空答案=user）
+                    kind = provider_sources.get(q.question, "user")
+                    self.answer_sources.append(AnswerSource(
+                        question=q.question, requirement_id=q.requirement_id,
+                        field=q.field, answer=str(answer), kind=kind))
+                    if q.requirement_id:
+                        self._backfill_requirement(q, str(answer), kind)
                 else:
+                    # B1（§6.2 白名单外新增行为守门）：同一问题连续 2 次无新答复 → 阻塞退出
+                    normalized = re.sub(r"\s+", "", q.question)
+                    self.ask_repeat_counts[normalized] = \
+                        self.ask_repeat_counts.get(normalized, 0) + 1
+                    if self.ask_repeat_counts[normalized] >= 2:
+                        self.open_items = list(dict.fromkeys([
+                            *self.open_items,
+                            f"重复追问无新证据，已阻塞：{q.question}"]))
+                        self.completed = True
+                        self._tell(f"⛔ 同一问题连续无新答复，保存阻塞原因并退出："
+                                   f"{q.question[:40]}")
+                        break
+                    if q.requirement_id:
+                        gap = PendingGap(requirement_id=q.requirement_id,
+                                         field=q.field or "answer",
+                                         blocks=q.why or "")
+                        if gap not in self.pending_gaps:
+                            self.pending_gaps.append(gap)
                     dimension = dimension_for_question(q.question)
                     if (self.template and self.template.reader_facing
                             and dimension in {"scope", "deliverable", "acceptance"}):
@@ -660,6 +883,10 @@ class PlanModeSession:
                     else:
                         self.assumptions.append(q.question)
                         self.frame.record_assumption(q.question)
+                    source_kind = provider_sources.get(q.question, "assumed_missing")
+                    self.answer_sources.append(AnswerSource(
+                        question=q.question, requirement_id=q.requirement_id,
+                        field=q.field, answer="", kind=source_kind))
         elif not rejected and not output.edit_plan_draft_ops:
             if not self.answers_pending:
                 self.corrections.append("模型尚未确认计划完成")
