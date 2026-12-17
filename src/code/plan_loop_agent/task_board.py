@@ -16,7 +16,14 @@ from typing import Any, Callable, Literal
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
-from .contracts import LENGTH_POLICY, PlanContext, Task, TaskBoard, hit_in_negation_context
+from .contracts import (
+    LENGTH_POLICY,
+    AcceptanceItem,
+    PlanContext,
+    Task,
+    TaskBoard,
+    hit_in_negation_context,
+)
 from .requester import JsonRequester, OutputError, RequestError
 from .review import review_conditions
 from .templates import DocumentTemplate
@@ -44,7 +51,11 @@ _SPLIT_SPEC: dict[str, tuple[Any, str, bool]] = {
     "tasks": (
         [dict],
         "任务列表：title / deliverable / done_when(list[str]) / result_slot / depends_on(list[str])"
-        " / decision_ids(list[str]，负责落实的已确认决定 ID)",
+        " / decision_ids(list[str]，负责落实的已确认决定 ID)"
+        " / stage_id(str，可空，所属阶段编号) / requirement_ids(list[str]，负责落实的需求条款编号)"
+        " / acceptance_items(list[{text, requirement_id, level(minimum|target),"
+        " check_mode(prose|absence|numeric|manual)}]，逐条可检查的验收项)"
+        " / input_refs(list[str]，本任务消费的上游槽位/工件名)",
         True,
     ),
     "not_applicable": (dict, "确认不适用的可选槽位及原因，以槽位键为 key", False),
@@ -72,6 +83,11 @@ class _DraftTask(BaseModel):
     minimum_done_when: list[str] = Field(default_factory=list)
     target_done_when: list[str] = Field(default_factory=list)
     decision_ids: list[str] = Field(default_factory=list)
+    # B1（§6.1）：阶段/条款/验收项/输入引用——全部 opt-in，模型不填保持旧行为
+    stage_id: str = ""
+    requirement_ids: list[str] = Field(default_factory=list)
+    acceptance_items: list[AcceptanceItem] = Field(default_factory=list)
+    input_refs: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _granularity(self) -> "_DraftTask":
@@ -179,6 +195,12 @@ def _merge_same_slot(drafts: list[_DraftTask]) -> tuple[list[_DraftTask], list[s
                                            if x not in base.done_when],
             "depends_on": sorted(set(base.depends_on) | set(d.depends_on)),
             "decision_ids": list(dict.fromkeys([*base.decision_ids, *d.decision_ids])),
+            # B1：新引用字段同槽合并取并集，防止覆盖检查在合并后误报缺失
+            "stage_id": base.stage_id or d.stage_id,
+            "requirement_ids": list(dict.fromkeys([*base.requirement_ids,
+                                                   *d.requirement_ids])),
+            "acceptance_items": [*base.acceptance_items, *d.acceptance_items],
+            "input_refs": sorted(set(base.input_refs) | set(d.input_refs)),
         })
         by_slot[d.result_slot] = merged
         issues.append(f"同槽位任务已自动合并（规则 6）: {d.result_slot}")
@@ -225,6 +247,38 @@ def overall_goal_from_plan(plan_document_text: str) -> str:
         elif in_first and collected:
             break
     return "；".join(collected)[:200]
+
+
+def _validate_requirement_refs(drafts: list[_DraftTask], plan: PlanContext | None) -> None:
+    """B1（§6.1）：程序校验条款/阶段引用并检查必需需求覆盖。
+
+    仅 ``plan.requirements`` 非空时生效（旧路径零行为变化）；错误消息以
+    R/S 编号 + 任务序号定位，不回显任务原文（自指反馈约束）。
+    """
+    if plan is None or (not plan.requirements and not plan.stages):
+        return
+    req_ids = {r.id for r in plan.requirements}
+    stage_ids = {s.id for s in plan.stages}
+    covered: set[str] = set()
+    for index, d in enumerate(drafts, start=1):
+        label = f"T{index} {d.title[:24]}"
+        for rid in d.requirement_ids:
+            if rid not in req_ids:
+                raise ValueError(f"{label} 引用未知需求 {rid}")
+        if d.stage_id and d.stage_id not in stage_ids:
+            raise ValueError(f"{label} 引用未知阶段 {d.stage_id}")
+        covered.update(d.requirement_ids)
+    for r in plan.requirements:
+        if r.severity == "required" and r.status != "open" and r.id not in covered:
+            raise ValueError(f"必需需求 {r.id} 无任务负责（{r.text[:40]}）")
+
+
+def _assign_acceptance_ids(tasks: list[Task]) -> None:
+    """B1（§4）：验收项按任务稳定编号（T3-A1…），程序分配，模型提议可为空。"""
+    for task in tasks:
+        for index, item in enumerate(task.acceptance_items, start=1):
+            if not item.id:
+                item.id = f"{task.id}-A{index}"
 
 
 def _validate_board(drafts: list[_DraftTask], goal: str = "") -> tuple[TaskBoard, list[str]]:
@@ -298,6 +352,10 @@ def _validate_board(drafts: list[_DraftTask], goal: str = "") -> tuple[TaskBoard
             minimum_done_when=list(d.minimum_done_when),
             target_done_when=list(d.target_done_when),
             decision_ids=d.decision_ids,
+            stage_id=d.stage_id,
+            requirement_ids=list(d.requirement_ids),
+            acceptance_items=[a.model_copy(deep=True) for a in d.acceptance_items],
+            input_refs=list(d.input_refs),
         ))
 
     # DAG 无环（§3.5：出现环 → 拆任务失败）；依赖存在性已在解析时保证
@@ -349,6 +407,9 @@ def split_tasks(
     template: DocumentTemplate | None = None,
     plan: PlanContext | None = None,
     strict_review: bool = False,
+    # B1 钩子（§6.1 第 4 条 / 第三批启用）：增量拆解的目标阶段与当前任务板
+    target_stages: tuple[str, ...] | None = None,
+    current_board: TaskBoard | None = None,
 ) -> tuple[TaskBoard, list[str]]:
     """计划书 → 任务板。返回 (任务板, 边界警告清单)。
 
@@ -407,6 +468,30 @@ def split_tasks(
             "在实际交付或验收字段写出相关具体条件，编号仅供追溯。"
             "例如只影响整体格式的决定可分配给定义全局流程的章节。"
         )
+    # B1（§6.1）：结构化需求条款与阶段工件分节（仅 plan 携带时追加；不改既有分节）
+    if plan is not None and plan.requirements:
+        req_lines = []
+        for r in plan.requirements:
+            measure = ""
+            if r.measure is not None:
+                parts = [f"{r.measure.operator}{r.measure.value}{r.measure.unit}".strip(),
+                         f"分母：{r.measure.denominator}" if r.measure.denominator else "",
+                         f"计时点：{r.measure.observation_point}" if r.measure.observation_point else "",
+                         f"证据来源：{r.measure.evidence_source}" if r.measure.evidence_source else ""]
+                measure = "（" + "，".join(p for p in parts if p) + "）"
+            req_lines.append(f"- [{r.id}]（{r.kind}/{r.status}/{r.severity}）{r.text}{measure}"
+                             + (f" 来源：{'、'.join(r.source_refs)}" if r.source_refs else ""))
+        base_payload += ("\n\n【需求条款（来源编号）】\n" + "\n".join(req_lines)
+                         + "\n每项任务在 requirement_ids 中列出它负责落实的条款编号；"
+                           "必需且未标记 open 的条款至少要有一项任务负责，"
+                           "条款中的阈值、单位、分母、计时点必须原样保留在任务的交付或验收字段里。")
+    if plan is not None and plan.stages:
+        stage_lines = [f"- [{s.id}] {s.purpose}（覆盖条款：{'、'.join(s.requirement_ids) or '无'}；"
+                       f"预期工件：{'、'.join(s.expected_artifacts) or '未声明'}；"
+                       f"前置：{'、'.join(s.depends_on) or '无'}）" for s in plan.stages]
+        base_payload += ("\n\n【阶段与工件】\n" + "\n".join(stage_lines)
+                         + "\n任务可用 stage_id 标注所属阶段；非首个阶段的任务应引用上游任务产出"
+                           "（input_refs 写上游槽位名）。")
 
     last_error: Exception | None = None
     payload = base_payload
@@ -431,6 +516,7 @@ def split_tasks(
                         if dependency not in draft_task.depends_on:
                             draft_task.depends_on.append(dependency)
             board, issues = _validate_board(drafts, goal=goal or overall_goal_from_plan(plan_document_text))
+            _validate_requirement_refs(drafts, plan)
             if required_slots:
                 covered = {t.result_slot for t in board.tasks}
                 missing = required_slots - covered
@@ -482,6 +568,7 @@ def split_tasks(
                 board.template = template
                 board.plan = plan
                 board.strict_review = strict_review
+            _assign_acceptance_ids(board.tasks)
             if progress:
                 progress(f"✓ 校验门通过：{len(board.tasks)} 个任务，槽位唯一、依赖成链")
             return board, issues
