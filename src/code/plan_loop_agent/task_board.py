@@ -375,17 +375,86 @@ def _validate_board(drafts: list[_DraftTask], goal: str = "") -> tuple[TaskBoard
     return board, issues
 
 
+class SplitValidationError(RuntimeError):
+    """B1（§6.1 第 4 条）：拆解失败携带可定位的结构化缺口。
+
+    继承 RuntimeError——pipeline/demo 的既有 ``except (RuntimeError, ValueError)``
+    捕获无需改动；``gaps`` 为空时等价旧行为。
+    """
+
+    def __init__(self, message: str, gaps: list[dict] | None = None) -> None:
+        super().__init__(message)
+        self.gaps: list[dict] = list(gaps or [])
+
+
+def _check_measure_surface(board: TaskBoard, plan: PlanContext) -> list[dict]:
+    """B1（§6.1 第 3 条）：数字字段已有结构化形式时程序检查精确值。
+
+    confirmed 条款的 measure.value 必须在其负责任务的交付/验收/验收项文本中
+    原样出现（数值 token 级核对）；含义与上下文仍由语义复核承担。
+    """
+    gaps: list[dict] = []
+    for requirement in plan.requirements:
+        if requirement.measure is None or requirement.measure.value is None \
+                or requirement.status != "confirmed":
+            continue
+        value = requirement.measure.value
+        token = str(int(value)) if float(value).is_integer() else str(value)
+        owners = [t for t in board.tasks if requirement.id in t.requirement_ids]
+        found = False
+        for task in owners:
+            surface = "\n".join([task.deliverable, *task.done_when,
+                                 *[item.text for item in task.acceptance_items]])
+            if token in surface or (requirement.measure.unit
+                                    and f"{token}{requirement.measure.unit}" in surface):
+                found = True
+                break
+        if not found:
+            gaps.append({"requirement_id": requirement.id,
+                         "task_id": owners[0].id if owners else "",
+                         "reason": "measure 未在任务中呈现"})
+    return gaps
+
+
+def _requirements_handoff_conditions(board: TaskBoard, plan: PlanContext) -> list[str]:
+    """B1（§6.1 第 3 条）：逐条款构造复核条件（open 条款按待验证假设口径检查）。"""
+    conditions: list[str] = []
+    for requirement in plan.requirements:
+        if requirement.status == "open":
+            conditions.append(
+                f"[{requirement.id}] 状态为 open 的条款不得写成已确认事实；"
+                f"涉及它的任务须以待验证假设或待确认口径表达：{requirement.text}")
+            continue
+        body = f"[{requirement.id}]（{requirement.kind}）{requirement.text}"
+        if requirement.measure is not None:
+            details = []
+            if requirement.measure.denominator:
+                details.append(f"统计分母必须是「{requirement.measure.denominator}」")
+            if requirement.measure.observation_point:
+                details.append(f"计时起止必须是「{requirement.measure.observation_point}」")
+            if requirement.measure.evidence_source:
+                details.append(f"证据来源必须是「{requirement.measure.evidence_source}」")
+            if details:
+                body += "；" + "；".join(details)
+        conditions.append(body + "；负责任务的交付与验收字段须原样保留上述口径")
+    return conditions
+
+
 def _check_board_handoff(board: TaskBoard, plan: PlanContext, requester: JsonRequester) -> list[str]:
     sections = []
     for task in board.tasks:
         conditions = "\n".join(f"- {item}" for item in task.done_when)
         sections.append(f"## {task.id} {task.title}\n交付：{task.deliverable}\n验收：\n{conditions}")
+    checks = [
+        "任务交付和验收条目保留原始需求与已确认答复中的目标对象、范围、硬约束和验收口径",
+        "不得把未经确认的推断写成事实或强制验收条件",
+    ]
+    # B1（§6.1）：有结构化条款时逐条款复核（review_conditions 内部即结构化入口）
+    if plan.requirements:
+        checks = _requirements_handoff_conditions(board, plan) + checks
     return review_conditions(
         requester, "\n\n".join(sections),
-        [
-            "任务交付和验收条目保留原始需求与已确认答复中的目标对象、范围、硬约束和验收口径",
-            "不得把未经确认的推断写成事实或强制验收条件",
-        ],
+        checks,
         context=(
             f"【原始需求】\n{plan.user_text}\n【已确认、假设和待确认事项】\n{plan.constraints()}\n"
             "逐项核对指标的阈值、单位、适用对象、计时起止和统计分母。原始口径有歧义时保留待确认。"
@@ -494,6 +563,7 @@ def split_tasks(
                            "（input_refs 写上游槽位名）。")
 
     last_error: Exception | None = None
+    structured_gaps: list[dict] = []   # B1：可定位缺口（requirement_id/task_id/reason）
     payload = base_payload
     for attempt in range(1, max_attempts + 1):
         requester.progress = progress
@@ -517,6 +587,12 @@ def split_tasks(
                             draft_task.depends_on.append(dependency)
             board, issues = _validate_board(drafts, goal=goal or overall_goal_from_plan(plan_document_text))
             _validate_requirement_refs(drafts, plan)
+            # B1（§6.1 第 3 条）：measure 数值程序核对——精确值必须呈现在负责任务中
+            measure_gaps = _check_measure_surface(board, plan) if plan is not None else []
+            if measure_gaps:
+                structured_gaps = measure_gaps
+                raise ValueError("条款数值未呈现: " + "、".join(
+                    f"{g['requirement_id']}@{g['task_id'] or '?'}" for g in measure_gaps))
             if required_slots:
                 covered = {t.result_slot for t in board.tasks}
                 missing = required_slots - covered
@@ -542,6 +618,11 @@ def split_tasks(
                 if strict_review and plan is not None and (plan.user_text.strip() or decisions):
                     gaps = _check_board_handoff(board, plan, requester)
                     if gaps:
+                        # B1：以 ID 引用收集结构化缺口（[Rxx] 前缀），重试消息不回显任务原文
+                        structured_gaps = [
+                            {"requirement_id": g[1:g.index("]")], "task_id": "",
+                             "reason": g[:120]}
+                            for g in gaps if g.startswith("[R") and "]" in g] or structured_gaps
                         raise ValueError("任务未忠实落实计划，逐条修订：" + "、".join(gaps))
                 for task in board.tasks:
                     section = sections[task.result_slot]
@@ -589,4 +670,7 @@ def split_tasks(
                 f"done_when 合法形式示例：{_LEGAL_EXAMPLE}"
                 "（只写正文可核对的内容；不要引用未来结果数据，也不要写'不引用/不含'式声明）"
             )
-    raise RuntimeError(f"拆任务在 {max_attempts} 次尝试后仍未通过校验门: {last_error}")
+    raise SplitValidationError(
+        f"拆任务在 {max_attempts} 次尝试后仍未通过校验门: {last_error}",
+        gaps=structured_gaps,
+    )
