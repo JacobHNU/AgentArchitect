@@ -166,3 +166,58 @@ def test_d5_confirm_gate_confirm_modify_stop():
     session = PlanModeSession("p", PlanFake([plan_done()]), max_rounds=2)
     session.run(lambda _: {}, confirm_provider=lambda doc: "先按这个做")
     assert session.confirmation == "stop" and session.completed
+
+
+# ---------- B1（第一批）：需求条款、阶段、缺口与结构化裁决 ----------
+
+def test_b1_requirement_and_stage_defaults_and_roundtrip():
+    from src.code.plan_loop_agent.contracts import (
+        PendingGap,
+        PlanStage,
+        Requirement,
+        RequirementMeasure,
+    )
+    r = Requirement(id="R4", text="至少 80% 的首次夜间到访者无需人工协助完成自助借书",
+                    kind="acceptance", status="confirmed", severity="required",
+                    source_refs=["clarification:Q2"],
+                    measure=RequirementMeasure(operator=">=", value=80, unit="%"))
+    assert r.measure.value == 80 and r.measure.numerator == ""
+    s = PlanStage(id="S1", purpose="定义范围与交接", requirement_ids=["R4"])
+    g = PendingGap(requirement_id="R5", field="minimum_sample_size",
+                   blocks="pilot_conclusion")
+    # JSON 往返
+    r2 = Requirement.model_validate_json(r.model_dump_json())
+    assert r2 == r and r2.measure.unit == "%"
+    assert PlanStage.model_validate_json(s.model_dump_json()) == s
+    assert PendingGap.model_validate_json(g.model_dump_json()) == g
+
+
+def test_b1_plan_context_new_fields_default_and_roundtrip():
+    from src.code.plan_loop_agent.contracts import PlanContext
+    from src.code.plan_loop_agent.templates import PRODUCT_DESIGN_TEMPLATE
+    ctx = PlanContext(template=PRODUCT_DESIGN_TEMPLATE, user_text="u")
+    assert ctx.schema_version == 1 and ctx.revision == 1
+    assert ctx.requirements == [] and ctx.stages == []
+    assert ctx.pending_gaps == [] and ctx.answer_sources == []
+    assert ctx.document_edited is False and ctx.plan_state == ""
+    restored = PlanContext.model_validate_json(ctx.model_dump_json())
+    assert restored.revision == 1 and restored.plan_state == ""
+    assert restored.template == PRODUCT_DESIGN_TEMPLATE
+
+
+def test_b1_task_board_new_fields_default():
+    from src.code.plan_loop_agent.contracts import TaskBoard
+    task = Task(id="T1", title="t", deliverable="d", done_when=["c"], result_slot="s")
+    assert task.stage_id == "" and task.requirement_ids == []
+    assert task.acceptance_items == [] and task.input_refs == []
+    board = TaskBoard(tasks=[task])
+    assert board.schema_version == 1 and board.plan_revision == 0
+    assert board.requirement_reviews == [] and board.consumed_fingerprints == {}
+    legacy = TaskBoard.model_validate_json(TaskBoard(tasks=[task]).model_dump_json())
+    assert legacy.schema_version == 1
+
+
+def test_b1_review_verdict_findings_default():
+    from src.code.plan_loop_agent.contracts import ReviewVerdict
+    v = ReviewVerdict(kind="pass")
+    assert v.findings == [] and v.content_fingerprint == ""

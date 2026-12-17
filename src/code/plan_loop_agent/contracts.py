@@ -411,6 +411,147 @@ def normalize_confirm(value: Any) -> PlanConfirmResult:
 TaskStatus = Literal["pending", "running", "done", "blocked"]
 
 
+# ---------------- B1（第一批）：需求条款、阶段、缺口与结构化证据 ----------------
+
+RequirementKind = Literal["goal", "scope", "deliverable", "constraint", "acceptance"]
+RequirementStatus = Literal["confirmed", "assumed", "open"]
+RequirementSeverity = Literal["required", "optional"]
+
+
+class RequirementMeasure(BaseModel):
+    """量化条款的结构化口径（设计稿 §4）：比例→分母，预算→金额单位。"""
+
+    operator: str = ""           # ">=" / "<=" / "==" / ">" / "<"
+    value: float | None = None
+    unit: str = ""               # "%"、"分钟"、"元"…
+    numerator: str = ""
+    denominator: str = ""        # 统计分母
+    observation_point: str = ""  # 计时点/观测窗口
+    evidence_source: str = ""    # 观测来源
+
+
+class Requirement(BaseModel):
+    """原始需求与澄清中的结构化条款（§4）。id 由程序分配（R1..Rn）。"""
+
+    id: str
+    text: str = Field(min_length=1)
+    kind: RequirementKind = "constraint"
+    status: RequirementStatus = "assumed"
+    severity: RequirementSeverity = "required"
+    source_refs: list[str] = Field(default_factory=list)
+    measure: RequirementMeasure | None = None
+
+
+class PlanStage(BaseModel):
+    """计划阶段（§4）：引用必须可解析、依赖成 DAG（校验在 task_board/plan_mode）。"""
+
+    id: str
+    purpose: str = Field(min_length=1)
+    requirement_ids: list[str] = Field(default_factory=list)
+    depends_on: list[str] = Field(default_factory=list)
+    expected_artifacts: list[str] = Field(default_factory=list)  # 第一版引用章节槽位
+    exit_criteria: list[str] = Field(default_factory=list)
+
+
+class PendingGap(BaseModel):
+    """待补缺口（§4）：{requirement_id, field, blocks}。"""
+
+    requirement_id: str = Field(min_length=1)
+    field: str = Field(min_length=1)
+    blocks: str = ""
+
+
+class AcceptanceItem(BaseModel):
+    """任务验收项（§4）：文本+需求 ID+最低/目标线+检查方式。id 程序分配。"""
+
+    id: str = ""
+    text: str = Field(min_length=1)
+    requirement_id: str = ""
+    level: Literal["minimum", "target"] = "minimum"
+    check_mode: Literal["prose", "absence", "numeric", "manual"] = "prose"
+
+
+class CriterionReview(BaseModel):
+    """逐准则结构化裁决（§4/§6.4）：从 review 私有 _Finding 升格。"""
+
+    criterion_id: str
+    met: bool
+    evidence: str = ""
+    evidence_ids: list[str] = Field(default_factory=list)
+    absence_checked: bool = False
+    note: str = ""
+    content_fingerprint: str = ""   # 绑定被审内容版本
+    failure_kind: Literal[
+        "met", "unmet", "missing_or_duplicate", "invalid_evidence", "absence_ok",
+    ] = "unmet"
+
+
+VerdictKind = Literal["pass", "retryable", "blocked", "fatal"]
+
+
+class TaskReviewResult(BaseModel):
+    """一次任务验收的结构化结果（§4：为每项准则保存裁决和证据）。"""
+
+    task_id: str
+    verdict: VerdictKind = "retryable"
+    findings: list[CriterionReview] = Field(default_factory=list)
+    content_fingerprint: str = ""
+    note: str = ""
+
+
+class AnswerSource(BaseModel):
+    """答复/假设的决策来源（§6.2）：提升 confirmed 的唯一依据。"""
+
+    question: str
+    requirement_id: str = ""
+    field: str = ""
+    answer: str = ""
+    kind: Literal["user", "material", "assumed_auto", "assumed_missing"] = "user"
+
+
+class RequirementOp(BaseModel):
+    """Plan 每轮的需求条款变更提议（§5 开篇）。id 由程序分配，模型不填。"""
+
+    action: Literal["add", "update", "confirm", "assume"]
+    id: str = ""                  # update/confirm/assume 必填
+    text: str = ""                # add 必填
+    kind: RequirementKind | None = None
+    severity: RequirementSeverity | None = None
+    status: RequirementStatus | None = None
+    measure: RequirementMeasure | None = None
+    source_refs: list[str] = Field(default_factory=list)
+    field: str = ""               # update 定位子字段（如 measure.denominator）
+    field_value: str = ""
+
+    @model_validator(mode="after")
+    def _shape(self) -> "RequirementOp":
+        if self.action != "add" and not self.id.strip():
+            raise ValueError(f"action={self.action} 需要已有需求 id")
+        if self.action == "add" and not self.text.strip():
+            raise ValueError("add 需求提议必须给 text")
+        return self
+
+
+class StageOp(BaseModel):
+    """Plan 每轮的阶段提议（§5 开篇）。id 由程序分配。"""
+
+    action: Literal["add", "update"] = "add"
+    id: str = ""
+    purpose: str = ""
+    requirement_ids: list[str] = Field(default_factory=list)
+    depends_on: list[str] = Field(default_factory=list)
+    expected_artifacts: list[str] = Field(default_factory=list)
+    exit_criteria: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _shape(self) -> "StageOp":
+        if self.action != "add" and not self.id.strip():
+            raise ValueError(f"action={self.action} 需要已有阶段 id")
+        if self.action == "add" and not self.purpose.strip():
+            raise ValueError("add 阶段提议必须给 purpose")
+        return self
+
+
 class Task(BaseModel):
     """§3.2：任务契约——四个关键字段 deliverable / done_when / result_slot / status。
 
@@ -441,6 +582,11 @@ class Task(BaseModel):
     review_with_evidence: bool = False
     review_note: str = ""
     decision_ids: list[str] = Field(default_factory=list)
+    # ---- B1（第一批）：条款与阶段引用、结构化验收项（全默认值 opt-in）----
+    stage_id: str = ""
+    requirement_ids: list[str] = Field(default_factory=list)
+    acceptance_items: list[AcceptanceItem] = Field(default_factory=list)
+    input_refs: list[str] = Field(default_factory=list)
 
 
 class PlanContext(BaseModel):
@@ -457,6 +603,15 @@ class PlanContext(BaseModel):
     strict_review: bool = False
     draft: PlanDraft = Field(default_factory=PlanDraft)
     frame: InfoFrame | None = None
+    # ---- B1（第一批）：结构化计划状态（全默认值，旧 JSON 缺字段照读）----
+    schema_version: int = 1
+    revision: int = 1
+    requirements: list[Requirement] = Field(default_factory=list)
+    stages: list[PlanStage] = Field(default_factory=list)
+    pending_gaps: list[PendingGap] = Field(default_factory=list)
+    answer_sources: list[AnswerSource] = Field(default_factory=list)
+    document_edited: bool = False      # 手改正文标记（§6.5）
+    plan_state: str = ""               # plan_ready / plan_pending / plan_stopped
 
     def constraints(self) -> str:
         lines = [f"- （已澄清）{question} → {answer}" for question, answer in self.clarified.items()]
@@ -487,6 +642,11 @@ class TaskBoard(BaseModel):
     execution_context: str = ""
     not_applicable: dict[str, str] = Field(default_factory=dict)
     delivery_review_signature: str = ""
+    # ---- B1（第一批）：计划版本、逐任务结构化评审、输入指纹（第二批写入）----
+    schema_version: int = 1
+    plan_revision: int = 0
+    requirement_reviews: list[TaskReviewResult] = Field(default_factory=list)
+    consumed_fingerprints: dict[str, str] = Field(default_factory=dict)
 
     def task(self, task_id: str) -> Task:
         for t in self.tasks:
@@ -502,9 +662,6 @@ class TaskBoard(BaseModel):
         return f"已填槽位 {self.filled}/{len(self.slots)}"
 
 
-VerdictKind = Literal["pass", "retryable", "blocked", "fatal"]
-
-
 class ReviewVerdict(BaseModel):
     """§4.5：验收裁决——确定性检查（程序）+ 语义自检（模型）合成的结论。"""
 
@@ -512,6 +669,9 @@ class ReviewVerdict(BaseModel):
     feedback: str = ""          # retryable 时回填给下一轮的缺口说明
     question: str = ""          # blocked 时向用户提出的问题
     default: str = ""           # blocked 时模型推荐的默认处理方式（用户可回车采纳）
+    # ---- B1（第一批）：逐准则证据与被审内容指纹 ----
+    findings: list[CriterionReview] = Field(default_factory=list)
+    content_fingerprint: str = ""
 
 
 class LoopConfig(BaseModel):
