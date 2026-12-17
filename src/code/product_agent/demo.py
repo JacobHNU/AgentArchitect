@@ -19,8 +19,10 @@ from src.code.research_agent.llm import LLM_AVAILABLE, MODEL, PROVIDER
 
 from .assemble import consistency_issues, to_markdown
 from .case import DEFAULT_TITLE, MEETING_ASSISTANT_BRIEF
+from .contracts import SECTION_KEYS, SECTION_TITLES
 from .generate import generate_once
 from .pipeline import run_pipeline
+from .plan import make_plan
 from .routing import emphasis_for, recognize_intent
 
 OUT_DIR = Path("outputs/product_agent")
@@ -40,8 +42,10 @@ def _section_lengths(plan) -> dict[str, int]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="需求 →（意图识别）→ 产品设计文档（第 12 课第 1–3 章）")
-    parser.add_argument("--mode", choices=["split", "once", "compare"], default="split")
+    parser = argparse.ArgumentParser(description="需求 →（意图识别）→（Plan）→ 产品设计文档（第 12 课第 1–4 章）")
+    parser.add_argument("--mode", choices=["split", "once", "compare", "plan"], default="split")
+    parser.add_argument("--engine", choices=["flow", "loop"], default="flow",
+                        help="行动项循环引擎：flow=Agently TriggerFlow（默认），loop=顺序循环")
     parser.add_argument("--ask", default=DEFAULT_ASK,
                         help="用户输入——Routing 据此判断讨论模式（§3.2）")
     args = parser.parse_args(argv)
@@ -77,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  侧重部分: {'、'.join(keys) if keys else '（无——按完整方案处理）'}")
 
         print("\n=== 第 2 章九步链路：拆解 → 循环生成 → 组装 ===")
-        run = run_pipeline(brief, title=DEFAULT_TITLE, decision=decision)
+        run = run_pipeline(brief, title=DEFAULT_TITLE, decision=decision, engine=args.engine)
         for state in run.states.values():
             tail = f" {state.error}" if state.error else ""
             print(f"  {state.id} {state.status} attempts={state.attempts} "
@@ -94,6 +98,42 @@ def main(argv: list[str] | None = None) -> int:
         print(f"已写出 {path}")
         for key, n in split_lengths.items():
             print(f"  {key}: {n} 字")
+
+    if args.mode == "plan":
+        print(f"\n用户输入: {args.ask}")
+        decision = recognize_intent(args.ask, case_text=brief.background)
+        print(f"路由: mode={decision.mode}  confidence={decision.confidence}\n")
+
+        plan = make_plan(brief, user_text=args.ask, decision=decision)
+        print("=== §4.1 Plan 文书（先停在计划，不立即执行）===")
+        print(f"  本次目标: {plan.goal}")
+        print(f"  讨论重点: {plan.mode}")
+        print("  覆盖部分:", "、".join(SECTION_TITLES[k] for k in plan.order))
+        pending = [SECTION_TITLES[k] for k in SECTION_KEYS if k not in plan.sections]
+        print("  暂不展开:", "、".join(pending) or "（无——完整方案）")
+        for q in plan.questions:
+            print(f"  需要确认: {q}")
+        print(f"  交付形式: {plan.deliverable}")
+        print("  验收标准:")
+        for a in plan.acceptance:
+            print(f"    - {a}")
+
+        print("\n=== 按 Plan 执行（只生成覆盖部分）===")
+        run = run_pipeline(brief, title=DEFAULT_TITLE, decision=decision, plan=plan, engine=args.engine)
+        for state in run.states.values():
+            tail = f" {state.error}" if state.error else ""
+            print(f"  {state.id} {state.status} attempts={state.attempts} "
+                  f"{state.duration_ms}ms{tail}")
+        if run.delivery is None:
+            print("存在 blocked 行动项，未组装（缺口可见，不伪装完成）")
+            return 2
+        delivery = run.delivery
+        path = _write(OUT_DIR / f"{ts}_计划交付.md", run.document)
+        print(f"\n已写出 {path}")
+        print("  覆盖:", "、".join(s.title for s in delivery.sections))
+        print("  暂不展开:", "、".join(SECTION_TITLES[k] for k in delivery.pending) or "（无）")
+        print("  正文字数:", {s.key: len(s.content) for s in delivery.sections})
+        return 0
 
     if args.mode == "compare" and once_lengths and split_lengths:
         print("\n=== 逐部分正文字数对比（一次生成 vs 拆解生成） ===")

@@ -13,9 +13,11 @@
 
 from .contracts import (
     ActionItem,
+    DeliveryDocument,
     ItemOutput,
     ItemState,
     ItemStatus,
+    PlanDocument,
     PipelineRunResult,
     ProductPlan,
     ProductSection,
@@ -28,17 +30,20 @@ from .contracts import (
 from .case import DEFAULT_TITLE, MEETING_ASSISTANT_BRIEF
 from .decompose import default_decomposition, item_for_section, topological_order
 from .generate import generate_once, run_items
-from .pipeline import rerun_section, run_pipeline
+from .pipeline import rerun_section, run_pipeline, run_pipeline_async
+from .plan import derive_items, make_plan
 from .routing import ROUTE_MODES, IntentGenerator, RouteDecision, recognize_intent
 
 __all__ = [
     "ActionItem",
     "DEFAULT_TITLE",
+    "DeliveryDocument",
     "IntentGenerator",
     "ItemOutput",
     "ItemState",
     "ItemStatus",
     "MEETING_ASSISTANT_BRIEF",
+    "PlanDocument",
     "PipelineRunResult",
     "ROUTE_MODES",
     "RouteDecision",
@@ -50,11 +55,14 @@ __all__ = [
     "SectionDraft",
     "SectionKey",
     "default_decomposition",
+    "derive_items",
     "generate_once",
+    "make_plan",
     "item_for_section",
     "recognize_intent",
     "rerun_section",
     "run_items",
     "run_pipeline",
+    "run_pipeline_async",
     "topological_order",
 ]

@@ -29,6 +29,7 @@ from .contracts import (
     SECTION_TITLES,
     ActionItem,
     ItemOutput,
+    PlanDocument,
     ProductPlan,
     SectionDraft,
 )
@@ -61,6 +62,16 @@ PLAN_SPEC: dict[str, tuple[Any, str, bool]] = {
 
 ONCE_SYSTEM = "你是产品方案助手，只输出结构化结果。"
 ITEM_SYSTEM = "你是产品计划的一个局部任务执行者，只输出被分配的部分。"
+PLAN_SYSTEM = "你是产品讨论的推进者，只输出结构化的讨论计划。"
+
+PLAN_INSTRUCT = """你是产品讨论的推进者。先不要写产品方案，只输出一份讨论计划。
+要求：
+1. 根据 routing 结果决定覆盖部分与顺序：sections 从 8 个部分（background产品背景/users目标用户/value商业价值/scenarios关键场景/features功能方案/interaction交互方案/implementation实现方案/risks风险与验证）中选择，order 是 sections 的一个置换（同一集合，可不同顺序）；routing 为 full 时覆盖全部 8 个部分；
+2. 列出需要用户先确认的问题，最多 2 个；没有就给空数组；
+3. 说明最终交付形式（deliverable）与验收标准（acceptance 至少一条，每条一句话）；
+4. goal 一句话；不越界：只描述怎么推进，不提前写任何方案内容；
+5. mode 必须与 routing 结果的 mode 一致；
+6. 只输出 JSON 对象，字段为 goal / mode / sections / order / questions / deliverable / acceptance。"""
 
 ONCE_INSTRUCT = """你是资深产品经理。基于用户给出的业务背景，输出一份完整产品计划。
 要求：
@@ -241,6 +252,44 @@ class SectionGenerator:
             return ProductPlan.model_validate(_normalize_plan(data))
         except ValidationError as exc:
             raise ModelOutputError(f"一次生成的计划未通过契约校验: {str(exc)[:400]}") from exc
+
+    def request_plan_document(self, payload: str) -> PlanDocument:
+        """§4.3：一次结构化请求生成 Plan 文书（先停在计划，不写方案）。
+
+        spec 引导字段形状，pydantic 在应用侧硬校验三道工程边界：
+        sections 子集去重、order 是置换、questions ≤ 2；非法输出经
+        Agently validate_handler 重试一轮后仍失败抛 ``ModelOutputError``。
+        """
+        plan_spec: dict[str, tuple[Any, str, bool]] = {
+            "goal": (str, "本次讨论要达成什么，一句话", True),
+            "mode": (str, "与路由结果一致的讨论模式", True),
+            "sections": ([str], "覆盖的部分 key 列表（8 个 key 的子集，无重复）", True),
+            "order": ([str], "推进顺序，与 sections 相同集合的一个排列", True),
+            "questions": ([str], "需要用户先确认的问题，最多 2 个", False),
+            "deliverable": (str, "最终交付形式，一句话", True),
+            "acceptance": ([str], "验收标准，至少一条", True),
+        }
+
+        def guard(data: Any, context: Any = None) -> dict[str, Any]:
+            try:
+                PlanDocument.model_validate(data)
+            except ValidationError as exc:
+                return {"ok": False, "reason": str(exc)[:400]}
+            return {"ok": True}
+
+        data = self._send(
+            kind="plan_doc",
+            payload=payload,
+            instruct=PLAN_INSTRUCT,
+            system=PLAN_SYSTEM,
+            spec=plan_spec,
+            ensure=["goal", "mode", "sections", "order", "deliverable", "acceptance"],
+            guard=guard,
+        )
+        try:
+            return PlanDocument.model_validate(data)
+        except ValidationError as exc:
+            raise ModelOutputError(f"Plan 文书未通过契约校验: {str(exc)[:400]}") from exc
 
     def request_sections(
         self,

@@ -233,3 +233,19 @@ def test_build_item_payload_emphasis_block():
     assert "侧重说明文本" in with_block
     without = build_item_payload(item, "需求", {})
     assert "【本次侧重】" not in without
+
+
+def test_loop_engine_parity():
+    # 双后端同契约：loop（顺序循环）与默认的 flow（TriggerFlow）结果一致
+    gen = FakeGenerator()
+    run = run_pipeline(MEETING_ASSISTANT_BRIEF, title=DEFAULT_TITLE,
+                       generator=gen, items=default_decomposition(), engine="loop")
+    assert set(run.results) == set(SECTION_KEYS)
+    assert [i for i, _, _ in gen.requests] == ["T1", "T2", "T3", "T4"]
+    assert run.plan is not None and run.document.startswith(f"# {DEFAULT_TITLE}")
+
+    gen2 = FakeGenerator()
+    run2 = run_pipeline(MEETING_ASSISTANT_BRIEF, title=DEFAULT_TITLE,
+                        generator=gen2, items=default_decomposition(), engine="flow")
+    assert run2.results == run.results  # 相同输入 → 相同产物结构
+    assert run2.states["T1"].status == "done"

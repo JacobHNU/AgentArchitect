@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from .contracts import (
     MIN_CONTENT,
+    DeliveryDocument,
+    PlanDocument,
     ProductPlan,
     ProductSection,
     SECTION_KEYS,
@@ -63,7 +65,46 @@ def assemble(
     return ProductPlan(title=title, sections=sections)
 
 
-def to_markdown(plan: ProductPlan) -> str:
+def assemble_delivery(
+    results: dict[str, str],
+    summaries: dict[str, str],
+    plan: PlanDocument,
+    *,
+    title: str,
+) -> DeliveryDocument:
+    """Plan 模式的组装：只拼 plan 覆盖的部分，其余进 ``pending``。
+
+    校验范围也随 Plan 收窄：只检查覆盖部分缺/短；未覆盖部分不是缺口，
+    是"暂不展开"——按固定顺序列出，交给用户决定方向后再补。
+    """
+    missing = [key for key in plan.order if not results.get(key, "").strip()]
+    if missing:
+        raise MissingSectionsError(missing)
+    for key in plan.order:
+        content = results[key].strip()
+        if len(content) < MIN_CONTENT:
+            raise SectionTooShortError(key, len(content))
+    sections = [
+        ProductSection(
+            key=key,
+            title=SECTION_TITLES[key],
+            summary=summaries.get(key, ""),
+            content=results[key].strip(),
+        )
+        for key in plan.order
+    ]
+    return DeliveryDocument(
+        title=title,
+        sections=sections,
+        pending=[key for key in SECTION_KEYS if key not in plan.sections],
+        questions=list(plan.questions),
+        deliverable=plan.deliverable,
+    )
+
+
+def to_markdown(plan: ProductPlan | DeliveryDocument) -> str:
+    if isinstance(plan, DeliveryDocument):
+        return _delivery_markdown(plan)
     """步骤 9：最终交付文档——标题 + 文档摘要表 + 逐部分正文。
 
     结构稳定：每次都按同一顺序呈现；缺口可见：组装失败根本到不了这里。
@@ -74,6 +115,27 @@ def to_markdown(plan: ProductPlan) -> str:
         lines.append(f"| {section.title} | {summary} |")
     for section in plan.sections:
         lines += ["", f"## {section.title}", "", section.content]
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _delivery_markdown(doc: DeliveryDocument) -> str:
+    """Plan 模式交付文档：待确认在前、摘要表、覆盖正文、暂不展开收尾。"""
+    lines: list[str] = [f"# {doc.title}", ""]
+    if doc.questions:
+        lines += ["## 需要先确认", ""]
+        lines += [f"- {q}" for q in doc.questions]
+        lines.append("")
+    lines += ["## 文档摘要", "", "| 部分 | 概要 |", "| --- | --- |"]
+    for section in doc.sections:
+        lines.append(f"| {section.title} | {section.summary or '（无概要）'} |")
+    if doc.pending:
+        titles = "、".join(SECTION_TITLES[key] for key in doc.pending)
+        lines += ["", f"（暂不展开：{titles}——方向确认后再补）"]
+    for section in doc.sections:
+        lines += ["", f"## {section.title}", "", section.content]
+    if doc.deliverable:
+        lines += ["", f"交付形式：{doc.deliverable}"]
     lines.append("")
     return "\n".join(lines)
 

@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 # §2.2：八个 key 固定、顺序固定——可校验、可比较、可组合的基础
 SectionKey = Literal[
@@ -161,6 +161,54 @@ class RouteDecision(BaseModel):
     reason: str = Field(max_length=200)
 
 
+class PlanDocument(BaseModel):
+    """§4.2：Plan 文书——生成产品方案**之前**的协作契约（不是方案的一部分）。
+
+    两个标准：足够具体（用户能指出"这部分不要""顺序换一下"）、
+    不越界（只描述怎么推进，不提前写方案内容）。工程校验三道：
+    sections 是 8 个 key 的非空子集且无重复；order 必须是 sections 的
+    置换（同一集合）；questions 最多 2 个（与 instruct 同款约束）。
+    """
+
+    goal: str = Field(min_length=1)
+    mode: Literal["business", "scenario", "technical", "full"]
+    sections: list[SectionKey] = Field(min_length=1, max_length=8)
+    order: list[SectionKey]
+    questions: list[str] = Field(default_factory=list, max_length=2)
+    deliverable: str = Field(min_length=1)
+    acceptance: list[str] = Field(min_length=1)
+
+    @field_validator("sections")
+    @classmethod
+    def _sections_unique(cls, value: list[SectionKey]) -> list[SectionKey]:
+        if len(set(value)) != len(value):
+            raise ValueError(f"sections 有重复: {value}")
+        return value
+
+    @model_validator(mode="after")
+    def _order_is_permutation(self) -> "PlanDocument":
+        if sorted(self.order) != sorted(self.sections):
+            raise ValueError(
+                f"order 必须是 sections 的置换（同一集合）；"
+                f"sections={self.sections}，order={self.order}"
+            )
+        return self
+
+
+class DeliveryDocument(BaseModel):
+    """Plan 模式的部分交付（§4.1 的文书形态 + §2.7 缺口可见原则）。
+
+    只包含 Plan 覆盖的部分（按 plan.order 排列）；暂不展开与待确认
+    显式列出——缺口可见，不伪装完成。
+    """
+
+    title: str
+    sections: list[ProductSection] = Field(min_length=1)
+    pending: list[SectionKey] = Field(default_factory=list)
+    questions: list[str] = Field(default_factory=list)
+    deliverable: str = ""
+
+
 ItemStatus = Literal["pending", "running", "done", "blocked"]
 
 
@@ -183,9 +231,11 @@ class PipelineRunResult:
     results: dict[str, str] = field(default_factory=dict)    # key -> 正文（步骤 7 落盘）
     summaries: dict[str, str] = field(default_factory=dict)  # key -> 概要（上游只传摘要）
     states: dict[str, ItemState] = field(default_factory=dict)
-    plan: ProductPlan | None = None                          # 步骤 8 组装产物
+    plan: ProductPlan | None = None                          # 步骤 8 组装产物（完整八部分）
+    delivery: "DeliveryDocument | None" = None               # Plan 模式的部分交付
     document: str = ""                                       # 步骤 9 最终 markdown
     decision: RouteDecision | None = None                    # §3.3 本次路由决策（交付留痕）
+    plan_document: "PlanDocument | None" = None              # §4.2 本轮 Plan 文书（交付留痕）
     duration_ms: int = 0
 
     @property
