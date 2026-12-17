@@ -184,6 +184,39 @@ def plan_round_budget(frame: InfoFrame, template: DocumentTemplate | None = None
     return 2 + important_gaps + int(linked_sections)
 
 
+def readiness_issues(*, draft: PlanDraft, requirements=(), stages=(),
+                     pending_gaps=(), unanswered_critical=frozenset()) -> list[str]:
+    """B1 独立准备度检查（§5.4）：目标/范围/验收覆盖 + 关键问题 + 条款责任阶段
+    + 阶段引用有效性 + 待补字段。
+
+    ``requirements/stages/pending_gaps`` 为空时输出与旧 ``_readiness_gaps`` 逐字相同。
+    """
+    sections = {section for entry in draft.entries.values() for topic in entry
+                for section in _sections_for_topic(topic)}
+    issues = [f"计划需要明确{section}" for section in ("目标", "范围", "验收")
+              if section not in sections]
+    issues.extend(f"关键问题待回答：{question}" for question in sorted(unanswered_critical))
+    req_ids = {r.id for r in requirements}
+    stage_ids = {s.id for s in stages}
+    covered: set[str] = set()
+    for stage in stages:
+        covered.update(stage.requirement_ids)
+        for dep in stage.depends_on:
+            if dep not in stage_ids:
+                issues.append(f"阶段 {stage.id} 依赖未知阶段：{dep}")
+        for rid in stage.requirement_ids:
+            if rid not in req_ids:
+                issues.append(f"阶段 {stage.id} 引用未知需求 {rid}")
+    for r in requirements:
+        if r.severity == "required" and r.status != "open" and r.id not in covered:
+            issues.append(f"需求 {r.id} 缺少责任阶段")
+    issues.extend(
+        f"待补字段：{g.requirement_id}.{g.field}" + (f"（影响 {g.blocks}）" if g.blocks else "")
+        for g in pending_gaps
+    )
+    return list(dict.fromkeys(issues))
+
+
 def should_plan_reasons(user_text: str, frame: InfoFrame) -> tuple[bool, list[str]]:
     """N12 五条判定：返回 (是否需要 Plan, 命中原因列表)。
 
@@ -407,11 +440,19 @@ class PlanModeSession:
     def _readiness_gaps(self) -> list[str]:
         if not (self.strict_completion or self.had_rejected_ops):
             return []
-        sections = {section for entry in self.draft.entries.values() for topic in entry
-                    for section in _sections_for_topic(topic)}
-        gaps = [f"计划需要明确{section}" for section in ("目标", "范围", "验收") if section not in sections]
-        gaps.extend(f"关键问题待回答：{question}" for question in sorted(self.unanswered_critical))
-        return gaps
+        return readiness_issues(
+            draft=self.draft, requirements=self.requirements, stages=self.stages,
+            pending_gaps=self.pending_gaps, unanswered_critical=self.unanswered_critical,
+        )
+
+    def _active_readiness(self) -> list[str]:
+        """B1（§6.2 opt-in）：strict 或已存在结构化条款时启用；否则恒空（默认路径零变化）。"""
+        if not (self.strict_completion or self.requirements):
+            return []
+        return readiness_issues(
+            draft=self.draft, requirements=self.requirements, stages=self.stages,
+            pending_gaps=self.pending_gaps, unanswered_critical=self.unanswered_critical,
+        )
 
     def _check_clarifications_in_draft(self) -> list[str]:
         checks = [
@@ -445,6 +486,13 @@ class PlanModeSession:
         )
         if context.constraints():
             context.document += "\n## 澄清、假设与待确认\n\n" + context.constraints() + "\n"
+        # B1（§6.2）：序列化前运行同一准备度检查——active 模式下未决缺口使计划不可拆解
+        active_issues = self._active_readiness()
+        if active_issues:
+            context.open_items = list(dict.fromkeys([*context.open_items, *active_issues]))
+            context.ready = False
+            if context.plan_state != "plan_stopped":
+                context.plan_state = "plan_pending"
         return context
 
     @property
@@ -534,6 +582,10 @@ class PlanModeSession:
             self.assumptions.append(f"第 {round_no} 轮模型输出不可用：按最小范围假设推进")
             self._tell(f"⚠ {note}")
             self.completed = True
+            # B1（§6.2 白名单修订）：收口路径同样运行准备度检查——有未决缺口时不再假装 ready
+            active_issues = self._active_readiness()
+            if active_issues:
+                self.open_items = list(self.open_items) + active_issues
             fallback = PlanRoundOutput(edit_plan_draft_ops=[], is_plan_completed=True, ask_user=[])
             self.rounds.append(fallback)
             return fallback
@@ -557,8 +609,14 @@ class PlanModeSession:
                    f"{'（' + str(len(rejected)) + ' 条被拒绝）' if rejected else ''}，"
                    f"计划草稿现有 {len(self.draft.entries)} 条")
 
+        # B1（§6.2）：active 模式下无论模型是否声明完成，都按实际草稿评估准备度
+        if not output.is_plan_completed:
+            active_gaps = self._active_readiness()
+            if active_gaps:
+                self.corrections = list(dict.fromkeys([*self.corrections, *active_gaps]))
+
         if output.is_plan_completed:
-            gaps = self._readiness_gaps()
+            gaps = self._active_readiness() or self._readiness_gaps()
             if self.answers_pending and not applied and not self.strict_completion:
                 gaps.append("把已收到的澄清答案合并进计划正文")
             if not gaps and not self.corrections and self.strict_completion and self.clarified:
@@ -616,7 +674,8 @@ class PlanModeSession:
         while not self.completed:
             self.step(answers_provider, confirm_provider)
         self.open_items = (
-            list(dict.fromkeys(self.corrections + self._readiness_gaps()))
+            list(dict.fromkeys(self.corrections
+                               + (self._active_readiness() or self._readiness_gaps())))
             if self.confirmation != "stop" else []
         )
         if self.confirmation == "modify":

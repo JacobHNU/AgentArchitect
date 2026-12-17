@@ -269,7 +269,10 @@ def test_b1_session_registry_fields_and_plan_state():
                                             status="assumed"))
     ctx = session.context(PRODUCT_DESIGN_TEMPLATE)
     assert ctx.requirements[0].id == "R1" and ctx.revision == 1
-    assert ctx.schema_version == 1 and ctx.plan_state == "plan_ready"
+    assert ctx.schema_version == 1
+    # B1（§6.2）：悬空条款（无责任阶段、草稿未覆盖）→ 序列化前检查使其不可拆解
+    assert ctx.ready is False and ctx.plan_state == "plan_pending"
+    assert any("需求 R1 缺少责任阶段" in item for item in ctx.open_items)
 
     # modify 回环到轮数上限 → plan_pending
     session2 = PlanModeSession("做方案", DoneFake(), template=PRODUCT_DESIGN_TEMPLATE,
