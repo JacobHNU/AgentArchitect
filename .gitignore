@@ -19,6 +19,5 @@ outputs_*/
 .idea/
 .claude/
 
-# 本地工作笔记与课程设计草稿
+# 本地工作笔记
 .workbuddy/
-notebooks/*设计稿.md
