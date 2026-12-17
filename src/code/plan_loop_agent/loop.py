@@ -29,10 +29,11 @@ from .contracts import (
     RoundLog,
     Task,
     TaskBoard,
+    TaskReviewResult,
 )
 from .guidance import ProgressLedger, build_guidance, judge_progress
 from .requester import JsonRequester, OutputError, RequestError
-from .review import review_conditions
+from .review import fold_failures, review_conditions, review_requirements
 
 LOOP_SYSTEM = "你是文档写作的执行者，一次只完成分配的一个任务，只输出结构化结果。"
 
@@ -89,7 +90,8 @@ SUPPRESS_RETRY_BUDGET = 2   # 假设关闭后的重试预算：模型坚持再�
 
 def verify(task: Task, output: GenerationOutput, *,
            requester: JsonRequester | None = None, context: str = "",
-           section_title: str = "") -> ReviewVerdict:
+           section_title: str = "",
+           requirement_clauses: str = "") -> ReviewVerdict:
     """两层验收：程序确定性检查 → 模型语义自检。合成四类裁决。
 
     优先级：need_info（blocked）→ 边界违规（fatal，不论长短）→
@@ -129,14 +131,26 @@ def verify(task: Task, output: GenerationOutput, *,
             criterion for criterion in task.done_when if criterion not in task.target_done_when
         ]
         manuscript = f"## {section_title}\n\n{content}" if section_title else content
+        # B1（§7.1）：需求条款口径并入评审上下文
+        review_context = context + (f"\n【相关需求条款】\n{requirement_clauses}"
+                                    if requirement_clauses else "")
         try:
-            failures = review_conditions(requester, manuscript, minimum, context=context)
+            outcome = review_requirements(requester, manuscript, minimum,
+                                          context=review_context)
+            failures = fold_failures(outcome, {f"C{i}": c
+                                               for i, c in enumerate(minimum, 1)})
             if failures:
-                return ReviewVerdict(kind="retryable", feedback="最低验收未通过：" + "、".join(failures))
-            target_gaps = review_conditions(requester, manuscript, task.target_done_when, context=context)
+                return ReviewVerdict(kind="retryable",
+                                     feedback="最低验收未通过：" + "、".join(failures),
+                                     findings=outcome.findings,
+                                     content_fingerprint=outcome.content_fingerprint)
+            target_gaps = review_conditions(requester, manuscript,
+                                            task.target_done_when, context=review_context)
         except (OutputError, RequestError) as exc:
             return ReviewVerdict(kind="retryable", feedback=f"正文评审失败：{exc}")
-        return ReviewVerdict(kind="pass", feedback="目标线差距：" + "、".join(target_gaps) if target_gaps else "")
+        return ReviewVerdict(kind="pass", findings=outcome.findings,
+                             content_fingerprint=outcome.content_fingerprint,
+                             feedback="目标线差距：" + "、".join(target_gaps) if target_gaps else "")
     unmet = output.unmet_feedback()
     if unmet:
         return ReviewVerdict(kind="retryable", feedback=f"完成自检未全过：{unmet}。请补足后重新生成本部分")
@@ -164,6 +178,7 @@ class TaskBoardLoop:
         config: LoopConfig | None = None,
         progress: Callable[[str], None] | None = None,
         enable_react: bool = False,
+        persist: Callable[[TaskBoard], None] | None = None,
     ) -> None:
         self.board = board
         self.requester = requester
@@ -184,10 +199,31 @@ class TaskBoardLoop:
         self.stall_rounds = 0
         self.ledger = ProgressLedger()            # N2：进度账本（与 RoundLog 分工）
         self.enable_react = enable_react          # D11：False 时忽略模型声明的 react
+        # B1（§7.1）：可选逐次快照回调——默认 None 时零 I/O（离线测试封闭性不变）
+        self.persist = persist
+        self.warnings: list[str] = []
 
     def _tell(self, msg: str) -> None:
         if self.progress:
             self.progress(msg)
+
+    def _persist_snapshot(self) -> None:
+        """B1（§7.1）：提交后逐次落盘——失败按「最后有效快照」语义记录，不炸回路。"""
+        if self.persist is None:
+            return
+        try:
+            self.persist(self.board)
+        except Exception as exc:  # noqa: BLE001——任何落盘异常都不向上传播
+            self.warnings.append(f"快照落盘失败：{exc}")
+            self.persist = None   # 防止同一故障每轮重复刷屏
+
+    def _requirement_clauses(self, task: Task) -> str:
+        """B1（§7.1）：本任务相关条款文本（requirement_ids ∩ 计划条款）。"""
+        plan_reqs = self.board.plan.requirements if self.board.plan else []
+        if not task.requirement_ids or not plan_reqs:
+            return ""
+        related = [r for r in plan_reqs if r.id in task.requirement_ids]
+        return "\n".join(f"- [{r.id}]（{r.kind}/{r.status}）{r.text}" for r in related)
 
     def _verify(self, task: Task, output: GenerationOutput) -> ReviewVerdict:
         context = self.global_constraints
@@ -196,7 +232,9 @@ class TaskBoardLoop:
         if task.review_with_evidence and task.depends_on:
             context += "\n【上游已验收章节】\n" + "\n".join(self._upstream_excerpts(task))
         title = self.board.template.titles.get(task.result_slot, "") if self.board.template else ""
-        return verify(task, output, requester=self.requester, context=context, section_title=title)
+        return verify(task, output, requester=self.requester, context=context,
+                      section_title=title,
+                      requirement_clauses=self._requirement_clauses(task))
 
     def requeue_blocked(self, only: set[str] | None = None) -> int:
         """把 blocked 任务重置回 pending（§4.6：用户补充/假设推进 → 重新可执行）。
@@ -284,7 +322,22 @@ class TaskBoardLoop:
             section = next((s for s in self.board.template.sections if s.key == task.result_slot), None)
             if section is not None:
                 blocks.append(f"【章节职责】{section.title} {section.purpose}。正文从内容开始，由组装器写章节标题。")
-        if self.plan_document.strip():
+        # B1（§7.1）：任务带 requirement_ids 时按条款过滤注入（上下文压缩），否则传整份计划书
+        plan_reqs = self.board.plan.requirements if self.board.plan else []
+        related = ([r for r in plan_reqs if r.id in task.requirement_ids]
+                   if task.requirement_ids else [])
+        if related:
+            clause_lines = []
+            for r in related:
+                measure = ""
+                if r.measure is not None and r.measure.value is not None:
+                    measure = f"（{r.measure.operator}{r.measure.value}{r.measure.unit}"
+                    if r.measure.denominator:
+                        measure += f"，分母：{r.measure.denominator}"
+                    measure += "）"
+                clause_lines.append(f"- [{r.id}]（{r.kind}/{r.status}）{r.text}{measure}")
+            blocks += ["", "【本任务相关需求条款】（验收口径以此为准）", "\n".join(clause_lines)]
+        elif self.plan_document.strip():
             blocks += ["", "【计划书】（全局输入：范围、假设与已澄清信息以此为准）",
                        self.plan_document.strip()]
         if self.board.plan and self.board.plan.user_text.strip():
@@ -448,6 +501,14 @@ class TaskBoardLoop:
                     task.last_feedback = ""
                     task.review_note = verdict.feedback
                     transition = "running→done"
+                    # B1（§4）：逐准则证据落板（findings 非空时）
+                    if verdict.findings:
+                        self.board.requirement_reviews.append(TaskReviewResult(
+                            task_id=task.id, verdict="pass",
+                            findings=list(verdict.findings),
+                            content_fingerprint=verdict.content_fingerprint,
+                            note=verdict.feedback))
+                    self._persist_snapshot()
                     self._tell(f"✓ {task.id} 通过验收，槽位 {task.result_slot} 已写入"
                                f"（{len(output.content)} 字）")
                     break
@@ -494,6 +555,7 @@ class TaskBoardLoop:
                 task.attempts += 1
                 task.last_feedback = verdict.question or verdict.feedback
                 transition = f"running→blocked(attempts={task.attempts})"
+                self._persist_snapshot()
                 if verdict.question:
                     self.open_questions.append(f"{task.id} 需要信息：{verdict.question}")
                     if verdict.default:
