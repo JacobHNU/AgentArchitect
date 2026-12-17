@@ -1,0 +1,168 @@
+"""P1 增量测试（D4/D5）：契约、should_plan、缺口排序、框架落盘、确认门。
+
+零凭据、伪 requester/provider 离线；不改基线三个测试文件。
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from src.code.plan_loop_agent.contracts import (
+    INFO_DIMENSIONS,
+    AskUserItem,
+    Gap,
+    InfoFrame,
+    LoopConfig,
+    ReActProposal,
+    Suggestion,
+    Task,
+)
+from src.code.plan_loop_agent.plan_mode import (
+    PlanModeSession,
+    PlanRoundOutput,
+    direct_generate,
+    load_frame,
+    rank_gaps,
+    save_frame,
+    should_plan,
+    should_plan_reasons,
+)
+
+
+class PlanFake:
+    """按序吐出 PlanRoundOutput，并记录 payload。"""
+
+    def __init__(self, outputs: list[dict]) -> None:
+        self.outputs = list(outputs)
+        self.payloads: list[str] = []
+        self.progress = None
+
+    def request(self, **kwargs) -> PlanRoundOutput:
+        self.payloads.append(kwargs["payload"])
+        return PlanRoundOutput.model_validate(self.outputs.pop(0))
+
+
+def plan_done(topic: str = "目标") -> dict:
+    return {
+        "edit_plan_draft_ops": [
+            {"action": "add", "target_id": "goal", "content": {topic: "可交付"}},
+        ],
+        "is_plan_completed": True,
+        "ask_user": [],
+    }
+
+
+# ---------- D4：契约基础 ----------
+
+def test_d4_new_contracts_validate_and_defaults():
+    task = Task(id="T1", title="t", deliverable="d", done_when=["c"], result_slot="s")
+    assert task.execution_mode == "direct"
+    assert task.max_steps == 6 and task.budget_s == 120.0
+    assert task.required is True
+    assert task.minimum_done_when == [] and task.target_done_when == []
+    assert LoopConfig().max_replan == 1
+
+    gap = Gap(dimension="acceptance", question="验收？", impact=3.0, uncertainty=0.8, score=999)
+    assert gap.score == pytest.approx(2.4)          # 模型自报 score 不被采信
+
+    frame = InfoFrame.from_text("写一篇方案")
+    assert set(frame.fields) == set(INFO_DIMENSIONS)
+
+    with pytest.raises(ValidationError):
+        ReActProposal(thought="x", action="delete_all", args={})
+    with pytest.raises(ValidationError):
+        Gap(dimension="bad_dim", question="x", impact=1, uncertainty=1)
+
+    item = AskUserItem(question="q", suggestion=[Suggestion(
+        suggest_answer="a", suggest_reason="r", recommand=True)], why="优先级冲突")
+    assert item.why == "优先级冲突"
+
+
+# ---------- D5/N12：should_plan 两分支 ----------
+
+SUFFICIENT = (
+    "写一份 300-500 字复盘会方案，目标明确，包含背景与用户，技术栈不限，"
+    "交付物为文档，验收标准：至少 3 条行动项，不依赖外部系统。"
+)
+
+
+def test_d5_should_plan_sufficient_goes_direct_and_insufficient_goes_plan():
+    frame = InfoFrame.from_text(SUFFICIENT)
+    need, reasons = should_plan_reasons(SUFFICIENT, frame)
+    assert need is False, reasons
+    assert should_plan(SUFFICIENT, frame) is False
+    direct = direct_generate(SUFFICIENT, title="复盘会")
+    assert "直接生成" in direct.document and direct.quality == "full"
+
+    text = "做一个方案，可以看情况选 A/B，依赖第三方系统，验收以后再说。"
+    need, reasons = should_plan_reasons(text, InfoFrame.from_text(text))
+    assert need is True
+    assert len(reasons) >= 3                       # 五条判定中多条命中
+
+
+# ---------- D5/N13：缺口排序 ----------
+
+def test_d5_rank_gaps_by_score_and_keep_top_three():
+    frame = InfoFrame.from_text("写个方案")
+    frame.fields["acceptance"].why = "验收口径未定"
+    frame.fields["constraints"].why = "优先级冲突：时间与预算互相挤压"
+    gaps = rank_gaps(frame)
+    assert len(gaps) == 3
+    assert [g.score for g in gaps] == sorted([g.score for g in gaps], reverse=True)
+    assert gaps[0].dimension == "acceptance"       # 影响 3 × 不确定 1
+    assert all(0.0 <= g.score <= 3.0 for g in gaps)
+    must = [g for g in gaps if g.must_ask]
+    assert any("优先级冲突" in g.why for g in must)
+
+
+# ---------- D5/N14：框架落盘与恢复 ----------
+
+def test_d5_frame_save_load_and_reinjection(tmp_path: Path):
+    frame = InfoFrame.from_text("规划复盘会，验收标准要明确")
+    frame.record_answer("验收标准是什么？", "至少 3 条行动项")
+    frame.record_assumption("风险如何评估？")
+    path = save_frame("s1", frame, base_dir=tmp_path)
+    restored = load_frame("s1", base_dir=tmp_path)
+    assert path.exists() and restored is not None
+    assert restored.fields["acceptance"].status == "known"
+    assert restored.fields["risks"].status == "assumption"
+
+    fake = PlanFake([{
+        "edit_plan_draft_ops": [], "is_plan_completed": False,
+        "ask_user": [{"question": "范围包含哪些？", "suggestion": [
+            {"suggest_answer": "核心场景", "suggest_reason": "先收敛", "recommand": True}]}],
+    }, plan_done()])
+    session = PlanModeSession("规划复盘会", fake, max_rounds=2, frame=restored)
+    session.run(lambda questions: {"范围包含哪些？": "核心场景"})
+    second = fake.payloads[1]
+    assert "至少 3 条行动项" in second and "已澄清" in second
+    assert "风险" in second and "已按假设收口" in second
+
+
+# ---------- D5/N17：确认门三态（Plan 层） ----------
+
+def test_d5_confirm_gate_confirm_modify_stop():
+    # confirm：一次完成
+    session = PlanModeSession("p", PlanFake([plan_done()]), max_rounds=2)
+    session.run(lambda _: {}, confirm_provider=lambda doc: "确认")
+    assert session.confirmation == "confirm" and session.completed
+
+    # modify：回 Plan 再补一轮，第二次确认才终局
+    revision = plan_done("验收")
+    revision["edit_plan_draft_ops"][0]["action"] = "edit"
+    fake = PlanFake([plan_done("范围"), revision])
+    seen: list[str] = []
+    session = PlanModeSession("p", fake, max_rounds=3)
+    session.run(lambda _: {}, confirm_provider=lambda doc: (
+        seen.append(doc) or ("修改：补验收" if len(seen) == 1 else "确认")
+    ))
+    assert session.confirmation == "confirm"
+    assert len(seen) == 2 and "## 范围" in seen[0]
+
+    # stop："先按这个做"叫停，不进入拆任务
+    session = PlanModeSession("p", PlanFake([plan_done()]), max_rounds=2)
+    session.run(lambda _: {}, confirm_provider=lambda doc: "先按这个做")
+    assert session.confirmation == "stop" and session.completed

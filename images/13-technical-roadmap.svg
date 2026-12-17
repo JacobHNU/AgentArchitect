@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 920" width="100%" role="img" aria-label="第13课整体技术路线图：Plan 模式、任务状态板与收敛 Loop">
+  <rect width="1600" height="920" fill="#FFFFFF"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#6B7B8C"/>
+    </marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#9673A6"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#82B366"/>
+    </marker>
+    <style>
+      .title { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 19px; font-weight: 700; fill: #222222; text-anchor: middle; }
+      .sub { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 11px; fill: #666666; text-anchor: middle; }
+      .ph { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13.5px; font-weight: 700; }
+      .bt { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 12px; font-weight: 700; fill: #222222; }
+      .sm { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #666666; }
+      .note { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10.5px; fill: #555555; }
+      .lbl { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 10px; font-weight: 700; paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; }
+      .arr { fill: none; stroke: #6B7B8C; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .arrp { fill: none; stroke: #9673A6; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .arrg { fill: none; stroke: #82B366; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .arrd { fill: none; stroke: #A9B7C6; stroke-width: 1.3; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <text x="800" y="36" class="title">第13课 整体技术路线图</text>
+  <text x="800" y="62" class="sub">① Plan 模式：先补信息 → ② Plan → 任务：模型拆、程序建状态 → ③ 状态板 Loop：逐项填满槽位</text>
+  <text x="800" y="96" class="sub">总原则：模型做判断，程序持状态；只拆文档任务，不执行外部动作</text>
+
+  <!-- 阶段面板 -->
+  <rect x="40" y="120" width="480" height="640" rx="12" fill="#F7FAFF" stroke="#9FB8D8" stroke-width="1.5"/>
+  <rect x="560" y="120" width="480" height="640" rx="12" fill="#FBF8FE" stroke="#B9A4C9" stroke-width="1.5"/>
+  <rect x="1080" y="120" width="480" height="640" rx="12" fill="#F7FBF5" stroke="#A6C79B" stroke-width="1.5"/>
+
+  <text x="70" y="152" class="ph" fill="#4A6FA5">① Plan 模式：先补信息，再写计划</text>
+  <text x="590" y="152" class="ph" fill="#7A5E92">② Plan → 任务：模型拆，程序建状态</text>
+  <text x="1110" y="152" class="ph" fill="#5A8C4A">③ 状态板 Loop：逐项填满槽位</text>
+
+  <!-- A 卡片 -->
+  <rect x="70" y="180" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9D6E8"/>
+  <text x="86" y="206" class="bt">信息框架</text>
+  <text x="86" y="226" class="sm">已知 / 未知 / 假设</text>
+
+  <rect x="70" y="262" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9D6E8"/>
+  <text x="86" y="288" class="bt">缺口排序</text>
+  <text x="86" y="308" class="sm">影响 × 不确定，每轮 ≤3 个</text>
+
+  <rect x="70" y="344" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9D6E8"/>
+  <text x="86" y="370" class="bt">ask_user 逐项填答</text>
+  <text x="86" y="390" class="sm">一次一个 · 有选项 · 可跳过 · 不重复</text>
+
+  <rect x="70" y="426" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9D6E8"/>
+  <text x="86" y="452" class="bt">重新判断</text>
+  <text x="86" y="472" class="sm">信息够了吗？不够就进入下一轮</text>
+
+  <rect x="70" y="508" width="420" height="60" rx="8" fill="#EAF2FF" stroke="#6C8EBF" stroke-width="1.5"/>
+  <text x="86" y="534" class="bt">自然语言计划书</text>
+  <text x="86" y="554" class="sm">目标 / 范围 / 步骤 / 验收 / 风险</text>
+
+  <!-- A 内部箭头 -->
+  <line x1="280" y1="240" x2="280" y2="258" class="arr" marker-end="url(#a)"/>
+  <line x1="280" y1="322" x2="280" y2="340" class="arr" marker-end="url(#a)"/>
+  <line x1="280" y1="404" x2="280" y2="422" class="arr" marker-end="url(#a)"/>
+  <line x1="280" y1="486" x2="280" y2="504" class="arr" marker-end="url(#a)"/>
+
+  <!-- A 的重新判断回环：不够 → 回到缺口排序 -->
+  <path d="M490,456 H505 V292 H494" class="arrd" marker-end="url(#a)"/>
+  <text x="512" y="374" class="lbl" fill="#777777" text-anchor="middle" transform="rotate(-90 512 374)">不够</text>
+
+  <!-- A 备注 -->
+  <text x="70" y="600" class="note">停止：无高影响缺口 / 用户确认 / 轮数上限</text>
+  <text x="70" y="626" class="note">计划书只描述怎么做，不执行任务</text>
+
+  <!-- B 卡片 -->
+  <rect x="590" y="180" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#D8CBE4"/>
+  <text x="606" y="206" class="bt">读取计划书（第二次请求）</text>
+  <text x="606" y="226" class="sm">只拆任务，不重新讨论方向</text>
+
+  <rect x="590" y="262" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#D8CBE4"/>
+  <text x="606" y="288" class="bt">模型拆任务</text>
+  <text x="606" y="308" class="sm">deliverable · done_when · 槽位 · 依赖</text>
+
+  <rect x="590" y="344" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#D8CBE4"/>
+  <text x="606" y="370" class="bt">程序建状态</text>
+  <text x="606" y="390" class="sm">id · pending · DAG 校验 · 槽位唯一</text>
+
+  <rect x="590" y="426" width="420" height="60" rx="8" fill="#F5EFFA" stroke="#9673A6" stroke-width="1.5"/>
+  <text x="606" y="452" class="bt">任务板</text>
+  <text x="606" y="472" class="sm">8 个内容槽位，无组装任务</text>
+
+  <!-- B 内部箭头 -->
+  <line x1="800" y1="240" x2="800" y2="258" class="arrp" marker-end="url(#ap)"/>
+  <line x1="800" y1="322" x2="800" y2="340" class="arrp" marker-end="url(#ap)"/>
+  <line x1="800" y1="404" x2="800" y2="422" class="arrp" marker-end="url(#ap)"/>
+
+  <!-- B 备注 -->
+  <text x="590" y="520" class="note">外部动作只写方案 / 清单，不声称已执行</text>
+  <text x="590" y="546" class="note">done_when 仅凭当前任务正文可检查</text>
+  <text x="590" y="572" class="note">不建组装任务；只拆分，不执行</text>
+
+  <!-- A → B -->
+  <path d="M490,538 H540 V210 H586" class="arr" marker-end="url(#a)"/>
+
+  <!-- C 卡片 -->
+  <rect x="1110" y="180" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9DFC2"/>
+  <text x="1126" y="206" class="bt">选一项任务</text>
+  <text x="1126" y="226" class="sm">程序：依赖就绪 + 关键路径优先</text>
+
+  <rect x="1110" y="262" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9DFC2"/>
+  <text x="1126" y="288" class="bt">生成结果</text>
+  <text x="1126" y="308" class="sm">模型：deliverable + done_when + 上游摘要</text>
+
+  <rect x="1110" y="344" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9DFC2"/>
+  <text x="1126" y="370" class="bt">对照 done_when 检查</text>
+  <text x="1126" y="390" class="sm">程序确定性检查 + 模型语义检查</text>
+
+  <rect x="1110" y="426" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9DFC2"/>
+  <text x="1126" y="452" class="bt">写回状态 + 槽位</text>
+  <text x="1126" y="472" class="sm">done / pending / blocked</text>
+
+  <rect x="1110" y="508" width="420" height="60" rx="8" fill="#FFFFFF" stroke="#C9DFC2"/>
+  <text x="1126" y="534" class="bt">收敛判断</text>
+  <text x="1126" y="554" class="sm">槽位填满？全部终止？预算 / 停滞？</text>
+
+  <rect x="1110" y="610" width="420" height="60" rx="8" fill="#E8F3E3" stroke="#82B366" stroke-width="1.5"/>
+  <text x="1126" y="636" class="bt">程序组装</text>
+  <text x="1126" y="656" class="sm">按槽位顺序拼装，不让模型重写</text>
+
+  <rect x="1110" y="692" width="420" height="60" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+  <text x="1126" y="718" class="bt">产品设计文档</text>
+  <text x="1126" y="738" class="sm">8 个部分 + 缺口标注</text>
+
+  <!-- C 内部箭头 -->
+  <line x1="1320" y1="240" x2="1320" y2="258" class="arrg" marker-end="url(#ag)"/>
+  <line x1="1320" y1="322" x2="1320" y2="340" class="arrg" marker-end="url(#ag)"/>
+  <line x1="1320" y1="404" x2="1320" y2="422" class="arrg" marker-end="url(#ag)"/>
+  <line x1="1320" y1="486" x2="1320" y2="504" class="arrg" marker-end="url(#ag)"/>
+  <line x1="1320" y1="568" x2="1320" y2="606" class="arrg" marker-end="url(#ag)"/>
+  <text x="1332" y="590" class="lbl" fill="#5A8C4A">已收敛</text>
+  <line x1="1320" y1="670" x2="1320" y2="688" class="arrg" marker-end="url(#ag)"/>
+
+  <!-- C 的未收敛回环 -->
+  <path d="M1530,538 H1545 V210 H1534" class="arrd" marker-end="url(#ag)"/>
+  <text x="1548" y="374" class="lbl" fill="#5A8C4A" text-anchor="middle" transform="rotate(-90 1548 374)">未收敛</text>
+
+  <!-- B → C -->
+  <path d="M1010,456 H1060 V210 H1106" class="arrp" marker-end="url(#ap)"/>
+
+  <!-- 底部总览 -->
+  <rect x="40" y="780" width="1520" height="110" rx="10" fill="#FAFAFA" stroke="#DDDDDD"/>
+  <text x="60" y="808" class="bt">状态归属</text>
+  <text x="60" y="834" class="sm">模型：缺口排序、生成、语义验收</text>
+  <text x="60" y="858" class="sm">程序：信息框架、计划书、任务板、槽位、状态</text>
+
+  <text x="560" y="808" class="bt">三个停止条件</text>
+  <text x="560" y="834" class="sm">信息足够 → 计划书</text>
+  <text x="560" y="858" class="sm">任务覆盖 → 任务板；槽位填满 → 交付</text>
+
+  <text x="1060" y="808" class="bt">失败与回退</text>
+  <text x="1060" y="834" class="sm">任务级重试 · 依赖回退 · blocked 问用户</text>
+  <text x="1060" y="858" class="sm">方向变化 → 回到 Plan；ReAct 只在执行层</text>
+</svg>
