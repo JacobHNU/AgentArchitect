@@ -483,6 +483,7 @@ class CriterionReview(BaseModel):
     content_fingerprint: str = ""   # 绑定被审内容版本
     failure_kind: Literal[
         "met", "unmet", "missing_or_duplicate", "invalid_evidence", "absence_ok",
+        "unlocatable_quote",
     ] = "unmet"
 
 
