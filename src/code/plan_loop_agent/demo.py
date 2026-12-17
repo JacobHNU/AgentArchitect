@@ -51,6 +51,7 @@ from .pipeline import (
     run_plan_loop,
 )
 from .requester import JsonRequester
+from .storage import atomic_write_json, atomic_write_text
 from .task_board import split_tasks
 from .templates import DocumentTemplate, TEMPLATES, resolve_template
 
@@ -180,10 +181,10 @@ def _manual_template_after_failure(reason: str) -> DocumentTemplate | None:
 
 
 def _write_plan(path: Path, result) -> None:
-    path.write_text(result.plan_document, encoding="utf-8", newline="\n")
+    atomic_write_text(path, result.plan_document)
     if result.plan_context is not None:
-        path.with_suffix(".json").write_text(result.plan_context.model_dump_json(indent=2),
-                                             encoding="utf-8", newline="\n")
+        atomic_write_json(path.with_suffix(".json"),
+                          result.plan_context.model_dump_json(indent=2))
 
 
 def _read_plan(path: Path) -> tuple[str, PlanContext | None]:
@@ -194,7 +195,10 @@ def _read_plan(path: Path) -> tuple[str, PlanContext | None]:
     sidecar = path.with_suffix(".json")
     if sidecar.is_file():
         context = PlanContext.model_validate_json(sidecar.read_text(encoding="utf-8-sig"))
-        return document, context.model_copy(update={"document": document})
+        # B1（§7.3 兼容）：手改正文与结构化状态可能分叉——检测并标记，拆解入口据此拒绝旧口径
+        edited = document.strip() != context.document.strip()
+        return document, context.model_copy(
+            update={"document": document, "document_edited": edited})
     return document, None
 
 
@@ -282,7 +286,7 @@ def _run_loop_stage(board: TaskBoard, provider, args, progress=tell, requester=N
     # 终态任务板写回：done/槽位保留，供 --stage loop --board-file 断点续跑
     final_board = OUT_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_任务板_终态.json"
     gaps = review_board(board, requester)
-    final_board.write_text(board.model_dump_json(indent=2), encoding="utf-8", newline="\n")
+    atomic_write_json(final_board, board.model_dump_json(indent=2))
     print(f"终态任务板已写出 {final_board}")
     if allow_partial:
         assembly = assemble_with_gaps(
@@ -461,8 +465,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f'继续编辑计划：python -m src.code.plan_loop_agent.demo --stage plan --plan-file "{plan_path.with_suffix(".json")}"')
             return 1 if reason in {"plan_request_failed", "template_failed"} else 0
         board_path = OUT_DIR / f"{ts}_任务板_终态.json"
-        board_path.write_text(result.board.model_dump_json(indent=2),
-                              encoding="utf-8", newline="\n")
+        atomic_write_json(board_path, result.board.model_dump_json(indent=2))
         print(f"任务板 {len(result.board.tasks)} 个任务，{result.board.progress()}")
         for log in result.report.logs:
             note = f" — {log.note}" if log.note else ""
@@ -473,7 +476,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  交付质量: {result.extra['quality']}")
         if result.document:
             doc_path = OUT_DIR / f"{ts}_交付文档.md"
-            doc_path.write_text(result.document, encoding="utf-8", newline="\n")
+            atomic_write_text(doc_path, result.document)
             print(f"交付文档已写出 {doc_path}")
         else:
             print("本轮仍有待处理的交付缺口")
@@ -484,9 +487,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.stage == "split":
         print("\n=== 阶段 2：计划书 → 任务板 ===", flush=True)
+        context: PlanContext | None = None
         try:
             plan_document, context = _read_plan(Path(args.plan_file) if args.plan_file
                                                 else _latest("*_计划书.md"))
+            if context is not None and context.document_edited:
+                print("⚠ 计划正文已被手改，与结构化状态可能分叉——"
+                      "影响目标/范围/指标/依赖的修改请回 Plan 重新校验")
             contract = explicit_template or (context.template if context else resolve_template())
             board, warnings = split_tasks(
                 plan_document, JsonRequester(progress=tell), template=contract, plan=context,
@@ -495,10 +502,24 @@ def main(argv: list[str] | None = None) -> int:
             )
         except (OSError, RuntimeError, ValueError) as exc:
             print(f"\n✗ 拆任务失败：{exc}")
+            gaps = getattr(exc, "gaps", [])
+            if gaps:
+                import json as _json
+                gap_path = OUT_DIR / f"{ts}_拆解缺口.json"
+                atomic_write_json(gap_path,
+                                  _json.dumps(gaps, ensure_ascii=False, indent=2))
+                print("结构化缺口已写出 " + str(gap_path))
+                for gap in gaps:
+                    print(f"  - [{gap.get('requirement_id', '?')}] "
+                          f"任务 {gap.get('task_id') or '?'}：{gap.get('reason', '')}")
+                if context is not None:
+                    plan_sidecar = OUT_DIR / f"{ts}_计划书.json"
+                    atomic_write_json(plan_sidecar, context.model_dump_json(indent=2))
+                    print("原计划已保存 " + str(plan_sidecar))
             print("（可重跑一次，或把需求写得更明确后再试）")
             return 1
         board_path = OUT_DIR / f"{ts}_任务板.json"
-        board_path.write_text(board.model_dump_json(indent=2), encoding="utf-8", newline="\n")
+        atomic_write_json(board_path, board.model_dump_json(indent=2))
         print(f"任务板（{len(board.tasks)} 个任务）已写出 {board_path}")
         print(f"总体目标（自计划书抄录）: {board.goal[:80]}")
         for key, zh in contract.titles.items():

@@ -51,6 +51,7 @@ from .contracts import (
 )
 from .requester import OutputError, RequestError
 from .review import review_conditions
+from .storage import atomic_write_json
 from .templates import DocumentTemplate
 
 PLAN_SYSTEM = "你是需求澄清与计划撰写的推进者，只输出结构化结果，不执行任何外部动作。"
@@ -438,10 +439,9 @@ def save_frame(
     *,
     base_dir: Path | None = None,
 ) -> Path:
-    """写信息框架；目录不存在时创建（只在显式调用时落盘）。"""
+    """写信息框架；目录不存在时创建（只在显式调用时落盘）。B1：原子写。"""
     path = frame_path(session_id, base_dir)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(frame.model_dump_json(indent=2), encoding="utf-8", newline="\n")
+    atomic_write_json(path, frame.model_dump_json(indent=2))
     return path
 
 

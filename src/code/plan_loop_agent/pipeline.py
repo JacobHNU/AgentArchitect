@@ -35,6 +35,7 @@ from .plan_mode import (
 from .plan_mode import PlanModeSession
 from .requester import JsonRequester, OutputError, RequestError
 from .review import review_conditions
+from .storage import atomic_write_text
 from .task_board import split_tasks
 from .templates import (
     PRODUCT_DESIGN_TEMPLATE,
@@ -270,18 +271,22 @@ def assemble_board_document(
     return "\n".join(lines)
 
 
-def _write_gap_file(title: str, assembly: AssemblyResult) -> Path:
-    """F2/L12：把带缺口的组装结果落盘为 ``*_缺口清单.md``（仅 allow_partial 时调用）。"""
+def _write_gap_file(title: str, *, quality: str, slots: list[str],
+                    gaps: list[str]) -> Path:
+    """F2/L12：把带缺口的结果落盘为 ``*_缺口清单.md``。
+
+    B1 起签名改为显式参数（原 AssemblyResult 调用点已同步）；原子写（§7.3）。
+    """
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     gap_path = OUTPUT_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_缺口清单.md"
     gap_lines = [
         f"# {title}：缺口清单", "",
-        f"- 交付质量：{assembly.quality}",
-        f"- 已填槽位：{', '.join(assembly.slots) or '（无）'}", "",
+        f"- 交付质量：{quality}",
+        f"- 已填槽位：{', '.join(slots) or '（无）'}", "",
         "## 缺口", "",
     ]
-    gap_lines += [f"- {g}" for g in assembly.gaps] or ["- （无）"]
-    gap_path.write_text("\n".join(gap_lines) + "\n", encoding="utf-8", newline="\n")
+    gap_lines += [f"- {g}" for g in gaps] or ["- （无）"]
+    atomic_write_text(gap_path, "\n".join(gap_lines) + "\n")
     return gap_path
 
 
@@ -418,6 +423,10 @@ def _split_failed_result(
         board=board, board_warnings=[note], report=report,
         plan_context=session.context(template) if isinstance(template, DocumentTemplate) else None,
     )
+    # B1（§6.1 第 4 条）：拆解失败携带的结构化缺口（requirement_id/task_id/reason）
+    exc_gaps = getattr(exc, "gaps", None)
+    if exc_gaps:
+        result.extra["split_gaps"] = list(exc_gaps)
     result.extra["quality"] = classify_quality(board)
     result.extra["gaps"] = [note]
     if allow_partial:
@@ -429,7 +438,8 @@ def _split_failed_result(
         result.document = assembly.document
         result.extra["quality"] = assembly.quality
         result.extra["gaps"] = assembly.gaps
-        result.extra["gaps_path"] = str(_write_gap_file(title, assembly))
+        result.extra["gaps_path"] = str(_write_gap_file(
+            title, quality=assembly.quality, slots=assembly.slots, gaps=assembly.gaps))
     result.extra["asked_tasks"] = set()
     result.extra["plan_completed"] = session.completed
     result.extra["assumptions"] = session.assumptions
@@ -616,6 +626,10 @@ def run_plan_loop(
             return _plan_only_result(user_text, session.draft, context, session.failure_reason)
         context = session.context(contract)
     plan_document = context.document
+    if progress:
+        # B1（§7.3）：计划状态与缺口数进进度流（三态来自 session/context 准备度检查）
+        progress(f"◈ 计划状态：{context.plan_state or session.plan_state}"
+                 f"；缺口 {len(context.open_items)} 项")
 
     # N17：用户"先按这个做"叫停 → 不再拆任务、不执行。
     if session.confirmation == "stop":
@@ -793,10 +807,17 @@ def run_plan_loop(
         result.document = assembly.document
         result.extra["quality"] = assembly.quality
         result.extra["gaps"] = assembly.gaps
-        result.extra["gaps_path"] = str(_write_gap_file(title, assembly))
+        result.extra["gaps_path"] = str(_write_gap_file(
+            title, quality=assembly.quality, slots=assembly.slots, gaps=assembly.gaps))
     else:
         if integration_gaps:
-            result.extra.update(quality="partial" if board.filled else "blocked", gaps=integration_gaps)
+            quality = "partial" if board.filled else "blocked"
+            result.extra.update(quality=quality, gaps=integration_gaps)
+            # B1（§7.3）：Loop 受阻时默认路径也落缺口清单（交付文档仍不产出）
+            result.extra["gaps_path"] = str(_write_gap_file(
+                title, quality=quality,
+                slots=[key for key, value in board.slots.items() if value],
+                gaps=integration_gaps))
         else:
             result.document = assemble_board_document(board, summaries=loop.summaries, title=title)
         if strict_review:
