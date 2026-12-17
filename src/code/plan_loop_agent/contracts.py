@@ -72,6 +72,9 @@ class AskUserItem(BaseModel):
     question: str = Field(min_length=1)
     suggestion: list[Suggestion] = Field(min_length=1, max_length=3)
     why: str = ""                 # L3：可选原因，默认空串不影响旧契约
+    # B1（§5.2 字段级澄清）：可选定位到需求条款与待补字段；空串=未定位（旧契约不变）
+    requirement_id: str = ""
+    field: str = ""
 
     @model_validator(mode="after")
     def _at_most_one_recommand(self) -> "AskUserItem":
@@ -104,20 +107,6 @@ class PlanEditOp(BaseModel):
         for topic, detail in self.content.items():
             if not str(topic).strip() or not str(detail).strip():
                 raise ValueError(f"content 的主题与细节都不能为空: {self.target_id}")
-        return self
-
-
-class PlanRoundOutput(BaseModel):
-    """§2.8.2：Plan 模式单轮的模型输出契约。"""
-
-    edit_plan_draft_ops: list[PlanEditOp] = Field(max_length=10)
-    is_plan_completed: bool
-    ask_user: list[AskUserItem] = Field(max_length=3, default_factory=[])
-
-    @model_validator(mode="after")
-    def _completed_means_no_questions(self) -> "PlanRoundOutput":
-        if self.is_plan_completed and self.ask_user:
-            raise ValueError("is_plan_completed=true 时 ask_user 必须为空")
         return self
 
 
@@ -550,6 +539,25 @@ class StageOp(BaseModel):
             raise ValueError(f"action={self.action} 需要已有阶段 id")
         if self.action == "add" and not self.purpose.strip():
             raise ValueError("add 阶段提议必须给 purpose")
+        return self
+
+
+# §2.8.2：Plan 模式单轮的模型输出契约（B1 起定义移至 RequirementOp/StageOp 之后，
+# 因新增可选字段引用它们；字段与校验行为和原位置完全一致）
+class PlanRoundOutput(BaseModel):
+    """§2.8.2：Plan 模式单轮的模型输出契约。"""
+
+    edit_plan_draft_ops: list[PlanEditOp] = Field(max_length=10)
+    is_plan_completed: bool
+    ask_user: list[AskUserItem] = Field(max_length=3, default_factory=[])
+    # B1（§5 开篇）：需求/阶段变更提议——可选键，旧输出不含时默认为空
+    requirement_ops: list[RequirementOp] = Field(default_factory=list)
+    stage_ops: list[StageOp] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _completed_means_no_questions(self) -> "PlanRoundOutput":
+        if self.is_plan_completed and self.ask_user:
+            raise ValueError("is_plan_completed=true 时 ask_user 必须为空")
         return self
 
 

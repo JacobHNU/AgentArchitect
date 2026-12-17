@@ -221,3 +221,65 @@ def test_b1_review_verdict_findings_default():
     from src.code.plan_loop_agent.contracts import ReviewVerdict
     v = ReviewVerdict(kind="pass")
     assert v.findings == [] and v.content_fingerprint == ""
+
+
+# ---------- B1/Plan：字段级澄清定位、requirement ops 契约与三态 ----------
+
+def test_b1_ask_user_item_optional_requirement_fields():
+    item = AskUserItem(question="达标结论需要的最低样本量是多少？",
+                       suggestion=[Suggestion(suggest_answer="300",
+                                              suggest_reason="常见口径", recommand=True)],
+                       requirement_id="R5", field="minimum_sample_size")
+    assert item.requirement_id == "R5" and item.field == "minimum_sample_size"
+    old = AskUserItem(question="q", suggestion=[Suggestion(suggest_answer="a",
+                                                           suggest_reason="r")])
+    assert old.requirement_id == "" and old.field == ""
+
+
+def test_b1_plan_round_output_tolerates_new_ops_keys():
+    from src.code.plan_loop_agent.contracts import PlanRoundOutput
+    out = PlanRoundOutput.model_validate({
+        "edit_plan_draft_ops": [], "is_plan_completed": True, "ask_user": [],
+        "requirement_ops": [{"action": "add", "text": "至少 80% 通过"}],
+    })
+    assert out.requirement_ops[0].action == "add" and out.stage_ops == []
+    old = PlanRoundOutput.model_validate({"edit_plan_draft_ops": [],
+                                          "is_plan_completed": True,
+                                          "ask_user": []})   # 旧 fixture 形态（ask_user 恒传）
+    assert old.requirement_ops == [] and old.stage_ops == []
+
+
+def test_b1_session_registry_fields_and_plan_state():
+    from src.code.plan_loop_agent.contracts import Requirement
+    from src.code.plan_loop_agent.templates import PRODUCT_DESIGN_TEMPLATE
+
+    class DoneFake:
+        progress = None
+
+        def request(self, **kwargs):
+            return PlanRoundOutput.model_validate({
+                "edit_plan_draft_ops": [], "is_plan_completed": True,
+                "ask_user": [],
+            })
+
+    session = PlanModeSession("做方案", DoneFake(), template=PRODUCT_DESIGN_TEMPLATE)
+    assert session.requirements == [] and session.revision == 1
+    assert session.plan_state == "plan_ready"   # 派生口径与 pipeline context.ready 完全一致
+    session.requirements.append(Requirement(id="R1", text="覆盖原文范围",
+                                            status="assumed"))
+    ctx = session.context(PRODUCT_DESIGN_TEMPLATE)
+    assert ctx.requirements[0].id == "R1" and ctx.revision == 1
+    assert ctx.schema_version == 1 and ctx.plan_state == "plan_ready"
+
+    # modify 回环到轮数上限 → plan_pending
+    session2 = PlanModeSession("做方案", DoneFake(), template=PRODUCT_DESIGN_TEMPLATE,
+                               max_rounds=2)
+    session2.run(lambda questions: {},
+                 confirm_provider=lambda doc: "修改：补充")
+    assert session2.plan_state == "plan_pending"
+
+    # 用户叫停 → plan_stopped
+    session3 = PlanModeSession("做方案", DoneFake(), template=PRODUCT_DESIGN_TEMPLATE)
+    session3.run(lambda questions: {},
+                 confirm_provider=lambda doc: "先按这个做")
+    assert session3.plan_state == "plan_stopped"

@@ -30,15 +30,21 @@ from typing import Any, Callable
 from .contracts import (
     INFO_DIMENSIONS,
     INFO_DIMENSION_LABELS,
+    AnswerSource,
     AskUserItem,
     BoardDocument,
     Gap,
     InfoFrame,
+    PendingGap,
     PlanContext,
     PlanConfirmResult,
     PlanDraft,
     PlanRoundOutput,
+    PlanStage,
+    Requirement,
+    RequirementOp,
     Suggestion,
+    StageOp,
     dimension_for_question,
     normalize_confirm,
 )
@@ -63,6 +69,15 @@ PLAN_SPEC: dict[str, tuple[Any, str, bool]] = {
     "edit_plan_draft_ops": ([dict], "增量编辑：action/target_id/content（content 是 {主题: 细节}，1–4 个主题）", True),
     "is_plan_completed": ("bool", "模型是否提议计划已完成（不拥有终局权）", True),
     "ask_user": ([dict], "最多 3 题；完成时为空数组", True),
+    # B1（§5 开篇）：需求/阶段变更提议——可选键，旧输出不含时照常通过
+    "requirement_ops": ([dict], "需求条款提议：action(add|update|confirm|assume)/id/text/kind"
+                                "(goal|scope|deliverable|constraint|acceptance)/status"
+                                "(confirmed|assumed|open)/severity(required|optional)"
+                                "/measure{operator,value,unit,numerator,denominator,"
+                                "observation_point,evidence_source}/source_refs/field/field_value；"
+                                "id 由程序分配，模型不填", False),
+    "stage_ops": ([dict], "阶段提议：action(add|update)/id/purpose/requirement_ids"
+                          "/depends_on/expected_artifacts/exit_criteria；id 由程序分配", False),
 }
 
 ASK_USER_SPEC_NOTE = (
@@ -316,6 +331,16 @@ class PlanModeSession:
         self.budget_exhausted = False
         self.answers_pending = bool(resume and resume.answers_pending)
         self.had_rejected_ops = bool(resume and resume.draft.rejected_ops)
+        # B1（§4/§6.2）：结构化条款注册表与计划版本（resume 透传，防止续跑静默丢字段）
+        self.revision = resume.revision if resume else 1
+        self.requirements = ([r.model_copy(deep=True) for r in resume.requirements]
+                             if resume else [])
+        self.stages = ([s.model_copy(deep=True) for s in resume.stages] if resume else [])
+        self.pending_gaps = ([g.model_copy(deep=True) for g in resume.pending_gaps]
+                             if resume else [])
+        self.answer_sources = ([a.model_copy(deep=True) for a in resume.answer_sources]
+                               if resume else [])
+        self.ask_repeat_counts: dict[str, int] = {}   # B1：同问题连续无新答复计数
         self.unanswered_critical = {
             item.removeprefix("关键问题待回答：") for item in open_items if item.startswith("关键问题待回答：")
         }
@@ -411,10 +436,25 @@ class PlanModeSession:
             and self.confirmation not in ("stop", "modify"),
             answers_pending=self.answers_pending,
             strict_review=self.strict_completion, draft=self.draft, frame=self.frame,
+            revision=self.revision,
+            requirements=[r.model_copy(deep=True) for r in self.requirements],
+            stages=[s.model_copy(deep=True) for s in self.stages],
+            pending_gaps=[g.model_copy(deep=True) for g in self.pending_gaps],
+            answer_sources=[a.model_copy(deep=True) for a in self.answer_sources],
+            plan_state=self.plan_state,
         )
         if context.constraints():
             context.document += "\n## 澄清、假设与待确认\n\n" + context.constraints() + "\n"
         return context
+
+    @property
+    def plan_state(self) -> str:
+        """B1（§5 表格）：三态出口——派生口径与 pipeline 的 context.ready 完全一致。"""
+        if self.confirmation == "stop":
+            return "plan_stopped"
+        ready = not (self.failure_reason or self.open_items or self.answers_pending) \
+            and self.confirmation not in ("stop", "modify")
+        return "plan_ready" if ready else "plan_pending"
 
     def _confirm(self, confirm_provider: ConfirmProvider | None) -> bool:
         """N17：is_plan_completed 只是提议，用户确认才进拆任务。"""
