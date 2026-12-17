@@ -40,6 +40,15 @@ def test_b1_measure_surface_missing_is_gap_present_ok():
     assert _check_measure_surface(_board_with("达到 80% 通过率"), plan) == []
 
 
+def test_b1_measure_surface_rejects_substring_neighbors():
+    """B1 审查修复：80 不得被 800/1800/0.80 蒙混（词边界锚定）。"""
+    plan = _plan_with_measure()
+    for noisy in ("统计预算 800 元的清单", "覆盖 1800 人次的登记", "完成 0.80 的换算"):
+        assert _check_measure_surface(_board_with(noisy), plan) == [
+            {"requirement_id": "R4", "task_id": "T1", "reason": "measure 未在任务中呈现"}
+        ], noisy
+
+
 def test_b1_measure_surface_skips_open_and_unrelated():
     plan = _plan_with_measure()
     plan.requirements[0].status = "open"

@@ -304,7 +304,7 @@ def _run_loop_stage(board: TaskBoard, provider, args, progress=tell, requester=N
         )
     if document:
         path = OUT_DIR / f"{time.strftime('%Y%m%d_%H%M%S')}_交付文档.md"
-        path.write_text(document, encoding="utf-8", newline="\n")
+        atomic_write_text(path, document)
         print(f"\n交付文档已写出 {path}")
     else:
         print("\n槽位未填满，未组装（blocked 缺口见上）——缺口可见，不伪装完成\n"
@@ -493,7 +493,8 @@ def main(argv: list[str] | None = None) -> int:
                                                 else _latest("*_计划书.md"))
             if context is not None and context.document_edited:
                 print("⚠ 计划正文已被手改，与结构化状态可能分叉——"
-                      "影响目标/范围/指标/依赖的修改请回 Plan 重新校验")
+                      "影响目标/范围/指标/依赖的修改请回 Plan 重新校验"
+                      "（按新口径重新校验将在第二批接入，当前仅提示）")
             contract = explicit_template or (context.template if context else resolve_template())
             board, warnings = split_tasks(
                 plan_document, JsonRequester(progress=tell), template=contract, plan=context,

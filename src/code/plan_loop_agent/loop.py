@@ -501,8 +501,12 @@ class TaskBoardLoop:
                     task.last_feedback = ""
                     task.review_note = verdict.feedback
                     transition = "running→done"
-                    # B1（§4）：逐准则证据落板（findings 非空时）
-                    if verdict.findings:
+                    # B1（§4/审查修复）：仅条款相关任务（requirement_ids ∩ 计划条款）
+                    # 的逐准则证据落板——通用 done_when 准则不进 requirement_reviews，
+                    # 默认路径（无结构化条款）该字段恒空（§6.1）
+                    plan_reqs = self.board.plan.requirements if self.board.plan else []
+                    clause_linked = bool(task.requirement_ids) and bool(plan_reqs)
+                    if verdict.findings and clause_linked:
                         self.board.requirement_reviews.append(TaskReviewResult(
                             task_id=task.id, verdict="pass",
                             findings=list(verdict.findings),

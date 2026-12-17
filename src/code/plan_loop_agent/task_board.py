@@ -252,8 +252,9 @@ def overall_goal_from_plan(plan_document_text: str) -> str:
 def _validate_requirement_refs(drafts: list[_DraftTask], plan: PlanContext | None) -> None:
     """B1（§6.1）：程序校验条款/阶段引用并检查必需需求覆盖。
 
-    仅 ``plan.requirements`` 非空时生效（旧路径零行为变化）；错误消息以
-    R/S 编号 + 任务序号定位，不回显任务原文（自指反馈约束）。
+    仅 ``plan.requirements``/``plan.stages`` 非空时生效（旧路径零行为变化）。
+    错误消息以 R/S 编号 + 合并前任务序号定位（与 SPLIT_INSTRUCT 规则 8 的
+    编号口径一致，供模型按序号修正）；违规数据本体只以 ID 引用。
     """
     if plan is None or (not plan.requirements and not plan.stages):
         return
@@ -400,13 +401,15 @@ def _check_measure_surface(board: TaskBoard, plan: PlanContext) -> list[dict]:
             continue
         value = requirement.measure.value
         token = str(int(value)) if float(value).is_integer() else str(value)
+        # 词边界锚定：80 不得命中 800/1800/0.80（B1 审查修复——裸子串会漏报）
+        token_re = re.compile(rf"(?<![\d.]){re.escape(token)}(?!\d)")
         owners = [t for t in board.tasks if requirement.id in t.requirement_ids]
         found = False
         for task in owners:
             surface = "\n".join([task.deliverable, *task.done_when,
                                  *[item.text for item in task.acceptance_items]])
-            if token in surface or (requirement.measure.unit
-                                    and f"{token}{requirement.measure.unit}" in surface):
+            if token_re.search(surface) or (requirement.measure.unit
+                                            and f"{token}{requirement.measure.unit}" in surface):
                 found = True
                 break
         if not found:
@@ -543,11 +546,16 @@ def split_tasks(
         for r in plan.requirements:
             measure = ""
             if r.measure is not None:
-                parts = [f"{r.measure.operator}{r.measure.value}{r.measure.unit}".strip(),
-                         f"分母：{r.measure.denominator}" if r.measure.denominator else "",
-                         f"计时点：{r.measure.observation_point}" if r.measure.observation_point else "",
-                         f"证据来源：{r.measure.evidence_source}" if r.measure.evidence_source else ""]
-                measure = "（" + "，".join(p for p in parts if p) + "）"
+                parts = []
+                if r.measure.value is not None:
+                    parts.append(f"{r.measure.operator}{r.measure.value}{r.measure.unit}".strip())
+                if r.measure.denominator:
+                    parts.append(f"分母：{r.measure.denominator}")
+                if r.measure.observation_point:
+                    parts.append(f"计时点：{r.measure.observation_point}")
+                if r.measure.evidence_source:
+                    parts.append(f"证据来源：{r.measure.evidence_source}")
+                measure = "（" + "，".join(parts) + "）" if parts else ""
             req_lines.append(f"- [{r.id}]（{r.kind}/{r.status}/{r.severity}）{r.text}{measure}"
                              + (f" 来源：{'、'.join(r.source_refs)}" if r.source_refs else ""))
         base_payload += ("\n\n【需求条款（来源编号）】\n" + "\n".join(req_lines)
@@ -566,6 +574,7 @@ def split_tasks(
     structured_gaps: list[dict] = []   # B1：可定位缺口（requirement_id/task_id/reason）
     payload = base_payload
     for attempt in range(1, max_attempts + 1):
+        structured_gaps = []   # B1（审查修复）：只保留本轮缺口，避免与 last_error 错配
         requester.progress = progress
         if progress:
             progress(f"▶ 拆任务请求（第 {attempt}/{max_attempts} 次）…")

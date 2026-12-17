@@ -96,25 +96,44 @@ def test_b1_persist_callback_called_and_failure_tolerated():
     assert any("快照落盘失败" in w for w in loop.warnings)
 
 
+class EvidenceSeq:
+    """证据评审序列：评审调用返回 met findings，生成调用返回合格正文。"""
+
+    progress = None
+
+    def request(self, **kwargs):
+        if "findings" in (kwargs.get("spec") or {}):
+            return {"findings": [{"criterion_id": "C1", "met": True,
+                                  "evidence_ids": ["P1"], "note": ""}]}
+        return GenerationOutput.model_validate({
+            "content": "正文包含回滚预案，" + "细节" * 70, "summary": "概要",
+            "self_check": [{"criterion": "c", "met": True, "note": "n"}],
+            "need_info": "", "need_info_default": ""})
+
+
 def test_b1_pass_appends_requirement_review_when_findings():
-    class EvidenceSeq:
-        progress = None
-
-        def request(self, **kwargs):
-            if "findings" in (kwargs.get("spec") or {}):
-                return {"findings": [{"criterion_id": "C1", "met": True,
-                                      "evidence_ids": ["P1"], "note": ""}]}
-            return GenerationOutput.model_validate({
-                "content": "正文包含回滚预案，" + "细节" * 70, "summary": "概要",
-                "self_check": [{"criterion": "c", "met": True, "note": "n"}],
-                "need_info": "", "need_info_default": ""})
-
     task = Task(id="T1", title="t", deliverable="d", done_when=["正文包含回滚预案"],
                 result_slot="s", review_with_evidence=True,
-                minimum_done_when=["正文包含回滚预案"])
-    board = TaskBoard(tasks=[task])
+                minimum_done_when=["正文包含回滚预案"],
+                requirement_ids=["R4"])
+    plan = PlanContext(template=PRODUCT_DESIGN_TEMPLATE, user_text="u", document="# c",
+                       requirements=[Requirement(id="R4", text="80% 通过",
+                                                 status="confirmed")])
+    board = TaskBoard(tasks=[task], plan=plan)
     loop = TaskBoardLoop(board, EvidenceSeq())
     loop.run()
     assert board.requirement_reviews and board.requirement_reviews[0].task_id == "T1"
     assert board.requirement_reviews[0].verdict == "pass"
     assert board.requirement_reviews[0].findings[0].criterion_id == "C1"
+
+
+def test_b1_requirement_reviews_stay_empty_without_clause_link():
+    """B1 审查修复：通用 done_when 准则不得进 requirement_reviews（§6.1 默认恒空）。"""
+    task = Task(id="T1", title="t", deliverable="d", done_when=["正文包含回滚预案"],
+                result_slot="s", review_with_evidence=True,
+                minimum_done_when=["正文包含回滚预案"])
+    board = TaskBoard(tasks=[task])            # 无 plan / 无 requirement_ids
+    loop = TaskBoardLoop(board, EvidenceSeq())
+    loop.run()
+    assert task.status == "done"
+    assert board.requirement_reviews == []     # 恒空——条款溯源字段不被通用准则污染

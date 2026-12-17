@@ -209,15 +209,30 @@ def next_stage_id(stages) -> str:
     return f"S{max_seen + 1}"
 
 
+def _coerce_measure_value(text: str) -> float | None:
+    """B1：把答复/提议里的数值文本解析为 float；不可解析返回 None。"""
+    cleaned = re.sub(r"[^\d.\-]", "", str(text))
+    if not cleaned:
+        return None
+    try:
+        return float(cleaned)
+    except ValueError:
+        return None
+
+
 def apply_requirement_ops(requirements, ops, *, user_confirmed: bool):
     """B1（§5.2）：程序检查目标与字段，应用有效项，保留被拒项的具体原因。
 
-    add 一律由程序分配 R 编号；status 判定：source_refs 含 user_text/material:
-    → confirmed（原文明确条款可直接确认），否则 assumed（模型推导默认假设）。
+    add 一律由程序分配 R 编号（可采纳无冲突的期望编号）；status 判定：
+    source_refs 含 user_text/material: → confirmed（原文明确条款可直接确认），
+    显式 open → open（登记未解决条款），否则 assumed（模型推导默认假设）。
     confirm 动作必须 user_confirmed=True 才提升。
+    返回 (applied, rejections, touched_ids)——touched 为本轮**成功应用**的非
+    add op 的条款 id 集合（精确匹配，调用方据此清除对应 pending_gaps）。
     """
     applied: list[str] = []
     rejections: list[str] = []
+    touched: set[str] = set()
     by_id = {r.id: r for r in requirements}
     used_ids = set(by_id)
     for op in ops:
@@ -258,21 +273,33 @@ def apply_requirement_ops(requirements, ops, *, user_confirmed: bool):
                     continue
                 requirement.status = "confirmed"
                 applied.append(f"需求 {op.id} 已确认")
+                touched.add(op.id)
             elif op.action == "assume":
                 requirement.status = "assumed"
                 applied.append(f"需求 {op.id} 已按假设收口")
+                touched.add(op.id)
             elif op.field:
                 if op.field.startswith("measure."):
+                    attr = op.field.removeprefix("measure.")
                     if requirement.measure is None:
                         requirement.measure = RequirementMeasure()
-                    setattr(requirement.measure, op.field.removeprefix("measure."),
-                            op.field_value)
+                    if attr == "value":
+                        parsed = _coerce_measure_value(op.field_value)
+                        if parsed is None:
+                            rejections.append(
+                                f"需求 {op.id}.measure.value 需为数字，无法解析："
+                                f"{op.field_value[:20]}")
+                            continue
+                        requirement.measure.value = parsed
+                    else:
+                        setattr(requirement.measure, attr, op.field_value)
                 elif op.field == "text":
                     requirement.text = op.field_value or requirement.text
                 else:
                     rejections.append(f"需求 {op.id} 未知字段 {op.field}")
                     continue
                 applied.append(f"需求 {op.id}.{op.field} 已回填")
+                touched.add(op.id)
             else:
                 if op.text:
                     requirement.text = op.text
@@ -286,9 +313,10 @@ def apply_requirement_ops(requirements, ops, *, user_confirmed: bool):
                     requirement.source_refs = list(dict.fromkeys(
                         [*requirement.source_refs, *op.source_refs]))
                 applied.append(f"需求 {op.id} 已更新")
+                touched.add(op.id)
         except (ValueError, AttributeError) as exc:
             rejections.append(f"需求提议未应用（{op.action} {op.id}）：{exc}")
-    return applied, rejections
+    return applied, rejections, touched
 
 
 def apply_stage_ops(stages, ops):
@@ -645,31 +673,38 @@ class PlanModeSession:
         return context
 
     def _backfill_requirement(self, q: AskUserItem, answer: str, kind: str) -> None:
-        """B1（§5.3）：答复按字段回填需求条款；用户来源提升 assumed/open → confirmed。"""
+        """B1（§5.3）：答复按字段回填需求条款；用户来源提升 assumed/open → confirmed。
+
+        缺省字段名与 PendingGap 创建口径一致（"answer"），保证需求级问题卡的
+        缺口可被答复清除；幻影引用（未登记的需求）不回填，但答复仍清除对应缺口。
+        """
+        field = q.field or "answer"
+        explicit_field = bool(q.field)
         requirement = next((r for r in self.requirements if r.id == q.requirement_id), None)
         if requirement is None:
+            self.pending_gaps = [g for g in self.pending_gaps
+                                 if not (g.requirement_id == q.requirement_id
+                                         and g.field == field)]
             return
-        field = q.field or ""
-        if field == "text":
+        if explicit_field and field == "text":
             requirement.text = answer
-        elif field.startswith("measure."):
+        elif explicit_field and field.startswith("measure."):
             attr = field.removeprefix("measure.")
             if requirement.measure is None:
                 requirement.measure = RequirementMeasure()
             if attr == "value":
-                try:
-                    requirement.measure.value = float(re.sub(r"[^\d.\-]", "", answer))
-                except ValueError:
-                    pass
+                parsed = _coerce_measure_value(answer)
+                if parsed is not None:
+                    requirement.measure.value = parsed
             else:
                 setattr(requirement.measure, attr, answer)
-        elif field:
+        elif explicit_field:
             requirement.text = f"{requirement.text}（{field}：{answer}）"
         if kind == "user" and requirement.status in ("assumed", "open"):
             requirement.status = "confirmed"
         self.pending_gaps = [g for g in self.pending_gaps
                              if not (g.requirement_id == requirement.id
-                                     and (not g.field or g.field == field))]
+                                     and g.field == field)]
 
     @property
     def plan_state(self) -> str:
@@ -790,15 +825,11 @@ class PlanModeSession:
             self.corrections.append("请补写上轮未应用的操作，单轮最多应用 8 条")
         applied = len(ops) - len(rejected)
         # B1（§5.2）：需求/阶段提议应用——程序校验引用，被拒项带具体原因进 corrections
-        provider_sources = getattr(answers_provider, "answer_sources", None) or {}
-        user_confirmed = any(s.kind == "user" for s in self.answer_sources) \
-            or bool(self.clarified)
-        req_applied, req_rejected = apply_requirement_ops(
+        user_confirmed = any(s.kind == "user" for s in self.answer_sources)
+        req_applied, req_rejected, touched_ids = apply_requirement_ops(
             self.requirements, list(output.requirement_ops),
             user_confirmed=user_confirmed)
         stage_applied, stage_rejected = apply_stage_ops(self.stages, list(output.stage_ops))
-        touched_ids = {op.id for op in output.requirement_ops
-                       if op.action != "add" and f"需求 {op.id}" in "".join(req_applied)}
         if touched_ids:
             self.pending_gaps = [g for g in self.pending_gaps
                                  if g.requirement_id not in touched_ids]
@@ -846,6 +877,7 @@ class PlanModeSession:
             self._tell(f"? 向你提出 {len(output.ask_user)} 个问题（一次只答一件事，回车跳过按假设）")
             answers = answers_provider(output.ask_user)
             provider_sources = getattr(answers_provider, "answer_sources", None) or {}
+            blocking_reason = ""
             for q in output.ask_user:
                 answer = answers.get(q.question)
                 if answer:
@@ -861,26 +893,26 @@ class PlanModeSession:
                     if q.requirement_id:
                         self._backfill_requirement(q, str(answer), kind)
                 else:
-                    # B1（§6.2 白名单外新增行为守门）：同一问题连续 2 次无新答复 → 阻塞退出
                     normalized = re.sub(r"\s+", "", q.question)
                     self.ask_repeat_counts[normalized] = \
                         self.ask_repeat_counts.get(normalized, 0) + 1
-                    if self.ask_repeat_counts[normalized] >= 2:
-                        self.open_items = list(dict.fromkeys([
-                            *self.open_items,
-                            f"重复追问无新证据，已阻塞：{q.question}"]))
-                        self.completed = True
-                        self._tell(f"⛔ 同一问题连续无新答复，保存阻塞原因并退出："
-                                   f"{q.question[:40]}")
-                        break
                     if q.requirement_id:
                         gap = PendingGap(requirement_id=q.requirement_id,
                                          field=q.field or "answer",
                                          blocks=q.why or "")
                         if gap not in self.pending_gaps:
                             self.pending_gaps.append(gap)
+                    # B1（§5.5）：同一问题连续 2 次无新答复且会话携带结构化条款/严格模式
+                    # → 登记阻塞原因并收口（opt-in；旧式无条款会话保持假设收口行为不变）
+                    blocking = (self.ask_repeat_counts[normalized] >= 2
+                                and (self.strict_completion or bool(self.requirements)))
                     dimension = dimension_for_question(q.question)
-                    if (self.template and self.template.reader_facing
+                    if blocking:
+                        blocking_reason = blocking_reason or \
+                            f"重复追问无新证据，已阻塞：{q.question}"
+                        self._tell(f"⛔ 同一问题连续无新答复，保存阻塞原因："
+                                   f"{q.question[:40]}")
+                    elif (self.template and self.template.reader_facing
                             and dimension in {"scope", "deliverable", "acceptance"}):
                         self.assumptions.append(f"{q.question} → 按原文给定的范围、章节和验收要求处理")
                     elif self.strict_completion and dimension in {"scope", "deliverable", "acceptance"}:
@@ -892,6 +924,11 @@ class PlanModeSession:
                     self.answer_sources.append(AnswerSource(
                         question=q.question, requirement_id=q.requirement_id,
                         field=q.field, answer="", kind=source_kind))
+            if blocking_reason:
+                # 不 break：同轮剩余问题卡的用户答案照常收集；阻塞原因进 corrections，
+                # 由 run() 收口保留（open_items 重建基于 corrections，不再被冲掉）
+                self.corrections = list(dict.fromkeys([*self.corrections, blocking_reason]))
+                self.completed = True
         elif not rejected and not output.edit_plan_draft_ops:
             if not self.answers_pending:
                 self.corrections.append("模型尚未确认计划完成")
