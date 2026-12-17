@@ -223,9 +223,14 @@ def apply_requirement_ops(requirements, ops, *, user_confirmed: bool):
     for op in ops:
         try:
             if op.action == "add":
-                status = "confirmed" if any(
-                    ref.startswith(("user_text", "material:")) for ref in op.source_refs
-                ) else "assumed"
+                # 状态判定：原文/材料来源 → confirmed（原文明确条款可直接确认）；
+                # 模型标记 open → open（可登记未解决条款）；其余 → assumed（模型不可自封 confirmed）
+                if any(ref.startswith(("user_text", "material:")) for ref in op.source_refs):
+                    status = "confirmed"
+                elif op.status == "open":
+                    status = "open"
+                else:
+                    status = "assumed"
                 # B1：add 可带期望 R 编号（同轮 ask 卡/阶段可交叉引用）；冲突或非法时程序重排
                 proposed = op.id.strip()
                 if re.fullmatch(r"R\d+", proposed) and proposed not in used_ids:
