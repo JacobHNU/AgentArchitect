@@ -57,11 +57,11 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 - `PendingGap`：`requirement_id/field/blocks`（设计稿 L116-119）。
 - `CriterionReview`（从 review.py 私有 `_Finding` L15-21 升格）：`criterion_id/met/evidence/evidence_ids/content_fingerprint/failure_kind`；`failure_kind` 区分「评审失败」与「条件未达」。
 - `TaskReviewResult`：任务 ID + `list[CriterionReview]` + 汇总裁决。
-- `AnswerSource`（轻量）：答复/假设的决策来源记录（`requirement_id/field/answer` + `kind ∈ {user, material, recommended_accepted, assumed_auto}`）。来源传入机制见 §6.2；提升规则：仅 `user` 与 `recommended_accepted` 可把 Requirement.status 提升为 confirmed，`assumed_auto` 与程序推导来源一律记 assumed。
+- `AnswerSource`（轻量）：答复/假设的决策来源记录（`requirement_id/field/answer` + `kind ∈ {user, material, assumed_auto, assumed_missing}`）。来源传入机制见 §6.2；提升规则：仅 `user` 可把 Requirement.status 提升为 confirmed，`material` 且原文明确条款可直接确认（设计稿 §4），`assumed_*` 一律记 assumed。
 
 扩展（全带默认值）：
 
-- `PlanContext` += `schema_version=1, revision=1, requirements=[], stages=[], pending_gaps=[], answer_sources=[]`；`clarified/assumptions/open_items` 保持原形（兼容展示字段）。
+- `PlanContext` += `schema_version=1, revision=1, requirements=[], stages=[], pending_gaps=[], answer_sources=[], document_edited=False`（手改正文标记，见 §6.5）；`clarified/assumptions/open_items` 保持原形（兼容展示字段）。
 - `Task` += `stage_id="", requirement_ids=[], acceptance_items=[]（文本+需求ID+最低线/目标线+检查方式，稳定编号）, input_refs=[]`；既有 `deliverable/done_when/result_slot/decision_ids` 不动。
 - `TaskBoard` += `plan_revision=0, requirement_reviews=[], consumed_fingerprints={}`——第一批落字段但不写入（恒为空），第二批起计算+写入+比较。
 
@@ -72,8 +72,8 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 - **独立准备度函数** `readiness_gaps()`：目标/交付范围/必须限制/可执行产物/关键验收五维必须有责任阶段（PlanStage），并检查正文表达对象/数值/时间/前置条件；输出可处理条目（如 `R5.minimum_sample_size 缺失`、`阶段 S2 缺少承接工件`）。**启用条件（opt-in）**：`strict_completion=True` 或 `requirements` 非空；否则行为与现状完全一致。接入点：`context()`（L405-417）序列化前、N9 收口（L490-499）、`step()` 完成门（替代 `_readiness_gaps` L382-389）。
 - `is_plan_completed` 降级为信号：无论模型声明如何，按实际草稿/条款/缺口评估准备度。
 - **字段级澄清**：`AskUserItem` 增可选 `requirement_id/field`（dict 键仍是问题原文，AnswersProvider 签名不动）；step() ask 分支重写（L545-564）：答复按字段回填可核对部分，未覆盖字段继续 pending；问题仅在对应条款修正后清除（粒度从「轮」改「条款」，L554 discard 与 L511 corrections 整体清空两处改）。
-- **空答复采纳推荐**：session 内新增——空答复且 `recommended_answer()` 存在 → 接受为用户选择（来源=recommended_accepted）；跳过/无推荐 → 假设并记来源。auto 路径（pipeline.auto_answers L57-64）行为保持等价，回归断言。
-- **来源传入机制**：`AnswersProvider` 签名不动（dict[str,str]，问题原文为键）；provider 侧以可选属性 `answer_sources`（dict 问题原文→kind）携带来源，session 读不到该属性时默认 `user`。`pipeline.auto_answers`（--auto）把填充标记为 `assumed_auto`——程序自动采用默认建议记假设（设计稿 §5.3），**不得进入已确认条款**；`cli_answers`/demo 交互回调中用户输入或回车采纳可见推荐标记 `user`（主动采纳 → 用户选择）；session 空答复+推荐规则命中时记 `recommended_accepted`。回归断言：--auto 路径产生的验收口径条款 status 恒为 assumed。
+- **空答复一律按假设收口（session 层永不记用户确认）**：session 收到空答复或缺失答复（含 EOF 部分返回的未答项）时，无论是否存在推荐项，一律按假设收口并记来源（`assumed_missing`）。**用户确认只发生在交互层实际收到输入时**：`cli_answers` 回车采纳可见推荐（pipeline.py:78-83）与 demo `_ask_freeform` 回车取默认都是 provider 层把推荐文本作为**非空答案**返回并标 `user`——这已是现有行为，session 无需也无法替交互层判断「用户是否真的按了回车」；`cli_answers` 遇 EOF 返回已答部分（pipeline.py:74-75），未答项缺失 → session 按假设。auto 路径（pipeline.auto_answers L57-64）行为保持等价，回归断言。
+- **来源传入机制**：`AnswersProvider` 签名不动（dict[str,str]，问题原文为键）；provider 侧以可选属性 `answer_sources`（dict 问题原文→kind）携带来源，session 读不到该属性时按答案内容默认（非空答案=`user`，缺失=assumed_missing）。`pipeline.auto_answers`（--auto）把填充标记为 `assumed_auto`——程序自动采用默认建议记假设，**不得进入已确认条款**；`cli_answers`/demo 交互回调中用户输入或回车采纳可见推荐标记 `user`（主动采纳 → 用户选择）。回归断言：--auto 路径产生的验收口径条款 status 恒为 assumed；EOF 场景未答题不进 clarified。
 - **预算**：`plan_round_budget()` 初始公式不动（test_document_templates.py:229-231 锁定）；每轮应用后按剩余关键缺口+待合并答复重估，受会话上限约束；规划轮数与轮内请求重试继续分账。同字段重复询问且答案证据无变化 → 保存阻塞原因退出。
 - **三态**：session/context 显式 `plan_ready/plan_pending/plan_stopped` 属性（pipeline.py:629 派生逻辑改读属性，默认派生结果不变）；`plan_pending` 保存具体字段和最后答复。
 - **revision**：接受有效修改单点递增（收敛在 draft.apply_ops 包装处）；resume 路径（L303-321）透传 requirements/stages/pending_gaps/revision/answer_sources。
@@ -106,6 +106,8 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 - 进度行补齐：准备度结论、上游失效（loop.py:438 触发点暴露）、当前缺口、下一个动作。
 - Loop 受阻时默认路径也落缺口文件与任务板快照（`_write_gap_file` 条件放宽，注意 test_qa_independent.py:208-238 对 allow_partial=False 不落盘的断言——缺口文件名与交付文档区分，按设计稿 §7.3「按设置交付已验收部分和缺口」处理，冲突用例显式更新并列出）。
 
+- **手改计划 Markdown 的识别与重校验**（防止正文与结构化状态分叉，设计稿 §7.3 兼容条款）：`.md`+同名 `.json` 读取路径（demo.py:193-196 现用 `model_copy(update={"document": ...})` 直接以手改正文替换）第一批增检测——比较 md 正文与 JSON 内嵌 document，不一致 → `PlanContext.document_edited=True`（新字段，默认 False）并在 progress 告警「计划正文已手改，与结构化状态可能分叉」；第二批增重校验——对差异做小节级解析，命中目标/范围/指标/依赖相关变化 → 视为 Plan 修订：`revision+1` 并走 `readiness_gaps()` 校验，未通过 → 拆解入口拒绝按旧口径拆解（返回 `plan_pending`，要求显式确认或恢复 JSON 正文）；未命中（纯文字润色）→ 保留展示编辑。
+
 各入口返回点与保存物（§3.2 落地，分段入口与一体化入口共用同一准备度检查与停止原因函数）：
 
 | 入口 | 返回点 | 保存物 | pipeline 自动推进条件 |
@@ -120,8 +122,8 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 `blocks` 记录缺口影响的判断，按层生效：
 
 1. **Plan 层（plan_ready 门）**：缺口只影响后续阶段消费且存在条件式处理路径 → 不阻塞 `plan_ready`（作为附影响范围的开放项随计划交付）；缺口阻塞交付物定义或首阶段关键口径 → `plan_pending`。
-2. **Split 层（局部展开）**：候选板校验范围按 `target_stages` 过滤——现有 `required_slots` 全覆盖检查（task_board.py:434-438）在增量模式下仅对已展开阶段生效，否则会拒绝只展开首阶段的候选板（校验函数第一批到位，第三批增量入口启用）。blocked 且可条件式的需求 → 消费任务以条件式验收交付（计算方法、观察表、「门槛待定只报告观察数据」的处理路径）；blocked 且不可条件式 → 消费阶段不展开，任务板记录等待与缺口。
-3. **Loop/交付层**：条件式任务的验收标准=「方法与记录路径清晰可执行」，不要求真实观测结论；`review_board`/`classify_quality` 层面：存在未解决且影响必需交付主张的 blocking 缺口时不得判 `full`，按 `partial` 交付并显式列出缺口与条件式说明。
+2. **Split 层（局部展开）**：候选板校验范围按 `target_stages` 过滤——现有 `required_slots` 全覆盖检查（task_board.py:434-438）在增量模式下仅对已展开阶段生效，否则会拒绝只展开首阶段的候选板（校验函数第一批到位，第三批增量入口启用）。**阶段→必需产物的映射以已验证计划中 `PlanStage.expected_artifacts` 的声明为唯一依据**（含声明映射到的模板章节槽位，程序校验映射存在性），不从候选任务反推——反推会把「漏掉的章节」误判成「尚未展开」；已展开阶段的每项 expected_artifacts 必须有产出方与验收条件；下游展开条件 = 前置阶段 `exit_criteria` 满足。blocked 且可条件式的需求 → 消费任务以条件式验收交付（计算方法、观察表、「门槛待定只报告观察数据」的处理路径）；blocked 且不可条件式 → 消费阶段不展开，任务板记录等待与缺口。
+3. **Loop/交付层（输出规则）**：条件式任务的验收标准=「方法与记录路径清晰可执行」，不要求真实观测结论。交付档位判定：`full` = 必需章节（发布者口径，见 §7）过最低验收且无影响必需交付主张的 blocking 缺口——用户只要试点方案时，条件式内容（计算方法+观察表+待定处理路径）写完整即可 `full`；`partial` = **仅在 `--allow-partial` / API `allow_partial` 开启时**写交付正文（已验收部分）+ 缺口清单，关闭时只保存任务板快照与缺口文件、不写交付文档；`blocked` = 缺少可评审的核心产物（必需章节无合格发布者产物，或核心任务全部受阻）→ 无论 `allow_partial` 与否都不写交付正文，只落快照+缺口。
 
 第三批据此区分「当前阶段通过校验」（局部任务图发布条件）与「整板最终覆盖齐全」（交付门条件）。
 
@@ -129,7 +131,7 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 
 - **工件模型**：`Artifact`（id/producer_task/content/content_fingerprint/version）进 contracts；`TaskBoard.artifacts={}`。**过渡形态**：`result_slot` 槽位语义不动（五文件硬编码的稳妥解法），板内允许多任务共槽，`Task.publisher=True` 标记发布者；`_merge_same_slot` 参数化为校验（不再强制合并）；组装消费发布者产物（assemble_with_gaps / assemble_board_document，pipeline.py:157-256）。
 - **发布者资格与章节完成**：每个必需槽位恰一个 `publisher`（拆解/复核时程序校验唯一性）；非发布者任务（走查、检查类工件）只产工件、不填章。必需章节齐备的判定 = 该槽发布者任务 done 且其提交工件过最低验收且指纹有效——`review_board` 现按「任意 done 任务的槽位集合」判定（pipeline.py:464-465），第二批改为发布者集合判定，防止走查任务先完成导致章节被误判齐备。
-- **工件版本**：工件重生成 → `version+1`，消费者按版本+指纹失效（指纹输入含工件版本）。
+- **工件版本**：工件重生成 → `version+1`，但 version 仅作内部记账；**消费者失效判定键 = content_fingerprint**（输入含需求版本、模板条件、上游工件指纹）。同内容重试 → 指纹不变 → 下游指纹匹配 → 复用不重跑。回归用例：同内容重试后下游任务状态与请求次数不变，仅 version 内部递增。
 - **恢复后有效状态**：done+工件在+指纹匹配 → 有效复用；running 且无已提交结果 → pending（attempts 保留）；blocked 保持原状，仅 requeue 可复活；done 但指纹不匹配 → 结果降级为草稿并重调度。
 - **指纹**：计算函数一次成型放 contracts（输入=任务定义+所引用需求版本+模板条件+上游工件内容摘要值）；loop 提交时写入 `consumed_fingerprints`；提交前重比较（执行期读到的 vs 当前值）。
 - **失效**：`invalidate_downstream` 增指纹感知参数（默认路径不变）：内容真正变化 → 传递闭包失效，旧结果保留为草稿（`react_draft` 模式扩展到 direct：新增 `task.last_draft`）；仅展示信息变化 → 复用旧结果。
@@ -161,7 +163,7 @@ plan_loop_agent（第 13 课模块）已实现「Plan 澄清 → split 拆解 �
 ## 10. 测试策略（TDD）
 
 - 每批先写失败的行为测试再实现；新契约回归按 `test_p1_contracts_plan.py` 风格追加到同文件。
-- §8 试验表选入（注入假 requester）：澄清只给 80%+分母无样本量 → 缺口保留+条件式方案；首轮编辑被拒末轮关键答复 → 待续状态保存续写；缺任务映射/错映射/依赖成环 → 定位到需求+任务+引用；只写 80% 换分母/虚构唯一归因 → 拆解复核定位任务、正文验收定位段落；待复测却写联调准入 → 全文验收阻止完整交付并可局部重跑；超时/评审不可用/快照中断/候选图错误 → 从上一有效快照恢复，指纹匹配的已验收任务继续有效。
+- §8 试验表选入（注入假 requester）：澄清只给 80%+分母无样本量 → 缺口保留+条件式方案；首轮编辑被拒末轮关键答复 → 待续状态保存续写；缺任务映射/错映射/依赖成环 → 定位到需求+任务+引用；只写 80% 换分母/虚构唯一归因 → 拆解复核定位任务、正文验收定位段落；待复测却写联调准入 → 全文验收阻止完整交付并可局部重跑；超时/评审不可用/快照中断/候选图错误 → 从上一有效快照恢复，指纹匹配的已验收任务继续有效；同内容重试（工件指纹不变）→ 下游不重跑（状态与请求次数不变，仅 version 内部递增）；EOF 中断回答 / --auto 自动采用 → 未答与自动采用项一律按假设收口、不进已确认条款；手改正文命中范围或指标 → 触发 Plan 修订校验，未通过时拆解入口拒绝按旧口径拆解。
 - 门禁：每批结束时 263 存量（含 §5.7 声明的显式修订用例）+ 本批新增全过；`product_agent` 48 个不动。
 
 ## 11. 非目标
